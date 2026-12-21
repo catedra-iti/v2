@@ -14,7 +14,7 @@ function contactBlock(s){
  ${v.url&&url(v.url)!=='#'?`<a href="${url(v.url)}" target="_blank" rel="noopener">Facebook ↗</a>`:''}</div>`
 }
 const nav={home:'Acasă',despre:'Catedra',profesori:'Profesori',studenti:'Studenți',media:'Media',noutati:'Noutăți',tendinte:'Istoric',contact:'Contact'}
-const query=new URLSearchParams(location.search),page=query.get('view')||'home',a=(k,t)=>`<a href="?view=${k}" ${k===page?'aria-current="page"':''}>${esc(t||nav[k])}</a>`
+const query=new URLSearchParams(location.search),page=query.get('view')||'home',a=(k,t)=>`<a href="${k==='home'?'./':'?view='+k}" ${k===page?'aria-current="page"':''}>${esc(t||nav[k])}</a>`
 const content=v=>`<p class="text">${esc(v)}</p>`,link=(v,t)=>v?`<a class="link" href="${url(v)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`:''
 const block=(k,f)=>list(k).map(({values:v,id})=>f(v,encodeURIComponent(id))).join('')
 const title=t=>`<h2>${esc(t)}</h2>`
@@ -40,9 +40,33 @@ function body(s){
  }
 }
 const search=()=>'<input type="search" id="search" aria-label="Caută" placeholder="Caută în această secțiune…">'
+function updateMetadata(){
+ const root='https://catedra-iti.github.io/v2/'
+ const labels={"despre":"Despre catedră","profesori":"Profesori","studenti":"Studenți și programe de studii","media":"Galerie foto și video","noutati":"Noutăți","tendinte":"Istoricul catedrei","contact":"Contact"}
+ const profile=page==='profesor', article=page==='noutati'&&query.has('article')
+ const key=profile?'id':'article'
+ const item=(profile||article)&&rows.find(r=>r.kind===(profile?'people':'news')&&r.id===query.get(key))
+ const v=item?.values
+ const label=profile?v?.name:article?v?.title:labels[page]
+ if(label){
+   document.title=label+' | Catedra ITI UPSC'
+   const summary=profile?v.role:article?v.excerpt:({despre:'Misiunea și activitatea catedrei',profesori:'Cadre didactice, profiluri academice și domenii de cercetare',studenti:'Programe, planuri de studii și activități studențești',media:'Fotografii și resurse video',noutati:'Evenimente, anunțuri și știri',tendinte:'Istoricul și dezvoltarea catedrei',contact:'Adresă, telefoane, e-mail și program de lucru'})[page]
+   document.querySelector('meta[name="description"]').content=(String(summary||label).replace(/<[^>]*>/g,' ').trim().slice(0,125)+' | Catedra ITI, UPSC „Ion Creangă”, Chișinău')
+ }
+ if((profile||article)&&!item){
+   const robots=document.createElement('meta')
+   robots.name='robots';robots.content='noindex';document.head.append(robots)
+   return
+ }
+ const canonical=document.createElement('link')
+ canonical.rel='canonical'
+ canonical.href=root+(label?'?view='+page+(item?'&'+key+'='+encodeURIComponent(item.id):''):'')
+ document.head.append(canonical)
+}
 function render(offline){
+ updateMetadata()
  const s=list('settings')[0].values,links=Object.keys(nav).map(k=>a(k)).join('')
- app.innerHTML=`<header><div class="utility"><div class="wrap"><a href="https://upsc.md/">UPSC</a><a href="https://upsc.md/organizare/facultatea-fizica-matematica-ti/">Facultatea FMTI</a><a href="http://orar.upsc.md/">Orar</a><a href="https://simu.upsc.md/">SIMU</a><a href="https://moodle.upsc.md/">Moodle</a><a href="admin.html">Autentificare</a></div></div><div class="wrap top">${brand}<button id="toggle">Meniu</button><nav>${links}</nav></div></header><main class="wrap">${offline?'<p>Versiune locală. Conexiunea cu Supabase nu este disponibilă.</p>':''}${page==='home'?'':`<p>${a('home','Prima pagină')} » ${esc(nav[page]||'Profil academic')}</p><h1>${esc(nav[page])}</h1>`}${body(s)}</main><footer><div class="wrap grid"><div><h3>Catedra ITI</h3>${contactBlock(s)}</div><div><h3>Universitate</h3>${esc(s.faculty)}<br><a href="https://upsc.md/">UPSC „Ion Creangă”</a></div><div><h3>Resurse</h3>${a('studenti')} · ${a('media')} · ${a('contact')}<br><a href="admin.html">Administrare</a></div></div></footer>`
+ app.innerHTML=`<header><div class="utility"><div class="wrap"><a href="https://upsc.md/">UPSC</a><a href="https://upsc.md/organizare/facultatea-fizica-matematica-ti/">Facultatea FMTI</a><a href="http://orar.upsc.md/">Orar</a><a href="https://simu.upsc.md/">SIMU</a><a href="https://moodle.upsc.md/">Moodle</a><a href="admin.html">Autentificare</a></div></div><div class="wrap top">${brand.replace('href="index.html"','href="./"')}<button id="toggle">Meniu</button><nav>${links}</nav></div></header><main class="wrap">${offline?'<p>Versiune locală. Conexiunea cu Supabase nu este disponibilă.</p>':''}${page==='home'?'':`<p>${a('home','Prima pagină')} » ${esc(nav[page]||'Profil academic')}</p><h1>${esc(nav[page])}</h1>`}${body(s)}</main><footer><div class="wrap grid"><div><h3>Catedra ITI</h3>${contactBlock(s)}</div><div><h3>Universitate</h3>${esc(s.faculty)}<br><a href="https://upsc.md/">UPSC „Ion Creangă”</a></div><div><h3>Resurse</h3>${a('studenti')} · ${a('media')} · ${a('contact')}<br><a href="admin.html">Administrare</a></div></div></footer>`
  $('#toggle').onclick=()=>$('nav').classList.toggle('open')
  if($('#search'))$('#search').oninput=e=>document.querySelectorAll('main article').forEach(el=>el.hidden=!el.textContent.toLowerCase().includes(e.target.value.toLowerCase()))
  if($('#contact'))$('#contact').onsubmit=e=>{e.preventDefault();let f=e.target;if(f.querySelector("#fax-site").value)return;run(e.submitter,async()=>{if(Date.now()-Number(sessionStorage.getItem("iti-sent")||0)<30000)throw Error("Așteaptă 30 de secunde înainte de a trimite alt mesaj.");await check(db.from('iti_messages').insert(Object.fromEntries(new FormData(f))));sessionStorage.setItem("iti-sent",String(Date.now()));f.reset();f.querySelector('p').textContent='Mesajul a fost trimis catedrei.'})}
