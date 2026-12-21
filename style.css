@@ -1,7 +1,7 @@
 @font-face{font-family:Inter;src:url(Inter.ttf);font-weight:100 900}
 *{box-sizing:border-box}html{color-scheme:only light;--blue:#091847;--line:#dfe3ee;--gray:#f2f4f8}
 body{margin:0;background:white;color:var(--blue);font:15px/1.6 Inter,Arial,sans-serif;overflow-wrap:anywhere}
-.wrap{width:min(1140px,94%);margin:auto}
+.wrap{width:calc(100% - clamp(24px, 3.2vw, 64px));margin:auto}
 header,footer,caption{color:white;background:var(--blue)}
 a{color:inherit;text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:4px}
 .utility{border-bottom:1px solid #ffffff2a;font-size:13px}
@@ -91,3 +91,7 @@ label[hidden]{display:none!important}
 .contactEdit h3{margin-top:0}
 #preview{background:#091847;color:white;padding:18px;border-radius:6px}
 @media(max-width:760px){.contactEdit{grid-template-columns:100%}.contactEdit button{margin-bottom:8px}}
+
+@media(min-width:1500px){
+  main>.grid:has(.thumb),main>.grid:has(.person){grid-template-columns:repeat(auto-fit,minmax(335px,1fr))}
+}
