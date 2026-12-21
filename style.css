@@ -10,7 +10,7 @@ a{color:inherit;text-decoration:none}a:hover{text-decoration:underline;text-unde
 .top{justify-content:space-between;padding:14px 0}
 .brand{font-size:24px;line-height:1.25;font-weight:750;gap:12px}
 .brand small{font-size:13px;color:#eef2ff;display:block;margin-top:4px;font-weight:400}
-.brand img{width:56px;height:72px;object-fit:cover;object-position:left}
+.brand img{width:86px;height:72px;object-fit:contain;filter:brightness(0) invert(1)}
 nav{font-weight:600;font-size:14px}
 nav a{border-bottom:3px solid transparent;padding:9px 0}nav a[aria-current]{border-color:white}
 h1,h2,h3{line-height:1.25;margin:16px 0}
@@ -80,7 +80,7 @@ aside .active{background:var(--blue);color:white}
 .danger{color:#962031;background:#fff1f1}
 .upload{background:var(--gray);padding:12px;font-size:13px}
 @media(max-width:1020px){#toggle{display:block!important}nav{display:none}nav.open{display:flex;width:100%}.board,.admin{grid-template-columns:100%}aside{display:flex;overflow:auto}aside button{width:auto;white-space:nowrap}aside small{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:660px){.utility .wrap{gap:10px;justify-content:center}.utility a:nth-child(2){display:none}.brand{font-size:18px}.brand small{font-size:10px}.brand img{width:39px;height:50px}.top{gap:6px}.hero img{position:static;width:100%;height:210px}.hero:before{display:none}.hero div{width:100%;padding:20px}.hero button{top:80px}.grid,.columns,.profile{grid-template-columns:100%}.admin{padding-top:14px;gap:18px}.record div{flex:1 1 65%}.record{justify-content:flex-end}.login,dialog{padding:18px}#toast{font-size:14px}}
+@media(max-width:660px){.utility .wrap{gap:10px;justify-content:center}.utility a:nth-child(2){display:none}.brand{font-size:18px}.brand small{font-size:10px}.brand{gap:8px}.brand img{width:clamp(46px,15vw,60px);height:auto}.top{gap:6px}.hero img{position:static;width:100%;height:210px}.hero:before{display:none}.hero div{width:100%;padding:20px}.hero button{top:80px}.grid,.columns,.profile{grid-template-columns:100%}.admin{padding-top:14px;gap:18px}.record div{flex:1 1 65%}.record{justify-content:flex-end}.login,dialog{padding:18px}#toast{font-size:14px}}
 label[hidden]{display:none!important}
 
 .contactInfo{display:grid;gap:7px;justify-items:start;overflow-wrap:anywhere}

@@ -7,7 +7,7 @@ const assets={"./ciclul2/Programe de studii la distanță/studii_planuri_FFMTI_C
 function asset(v){try{return assets[decodeURIComponent(v)]||v}catch{return v}}
 const url=v=>esc(/^(https:\/\/|\.\/(?![.]))/i.test(v)?asset(v):'#')
 const pic=(v,t='')=>v?`<img loading="lazy" src="${url(v)}" alt="${esc(t)}">`:''
-const brand=`<a class="brand" href="index.html"><img src="upsc.png" alt="UPSC"><span>ITI<small>Catedra Informatică<br>și Tehnologii Informaționale</small></span></a>`
+const brand=`<a class="brand" href="index.html"><img src="iti.svg" alt=""><span>ITI<small>Catedra Informatică<br>și Tehnologii Informaționale</small></span></a>`
 let rows=[],timer
 function toast(t){(modal.open?modal:document.body).appendChild(document.getElementById("toast"));clearTimeout(timer);$('#toast').textContent=t;timer=setTimeout(()=>$('#toast').textContent='',6500)}
 async function check(q){let {error,data}=await q;if(error)throw error;return data}
