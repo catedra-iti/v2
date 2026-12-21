@@ -1,6 +1,6 @@
 
-const sections={dashboard:'Panou principal',news:'Noutăți',people:'Profesori',students:'Activități studențești',awards:'Premianți',programs:'Programe de studii',plans:'Planuri de studii',media:'Galerie foto',videos:'Video și resurse',about:'Despre catedră',history:'Istoric',stats:'Cifre și repere',settings:'Setări site',messages:'Mesaje',team:'Utilizatori',account:'Contul meu'}
-const fields={news:'title dateIso category excerpt content photo photos',people:'name role email photo cv field subjects bio office officeHours researchTags achievements publications',students:'title date text',awards:'title photo',programs:'title text',plans:'title category file',media:'title category photo',videos:'title category url',about:'title text',history:'year title text',stats:'title value',settings:'title faculty photo file email phone address url'}
+const sections={dashboard:'Panou principal',contacts:'Contacte',news:'Noutăți',people:'Profesori',students:'Activități studențești',awards:'Premianți',programs:'Programe de studii',plans:'Planuri de studii',media:'Galerie foto',videos:'Video și resurse',about:'Despre catedră',history:'Istoric',stats:'Cifre și repere',settings:'Setări site',messages:'Mesaje',team:'Utilizatori',account:'Contul meu'}
+const fields={news:'title dateIso category excerpt content photo photos',people:'name role email photo cv field subjects bio office officeHours researchTags achievements publications',students:'title date text',awards:'title photo',programs:'title text',plans:'title category file',media:'title category photo',videos:'title category url',about:'title text',history:'year title text',stats:'title value',settings:'title faculty photo file'}
 const labels={title:'Titlu',dateIso:'Data publicării',category:'Categorie',excerpt:'Rezumat',content:'Textul articolului',photo:'Imagine',photos:'Imagini suplimentare',name:'Nume și prenume',role:'Funcție',email:'E-mail',cv:'CV',field:'Domeniu',subjects:'Discipline',bio:'Biografie',office:'Birou',officeHours:'Consultații',researchTags:'Domenii de cercetare',achievements:'Realizări',publications:'Publicații',date:'Data sau perioada',text:'Conținut',file:'Document',url:'Adresă web',year:'An',value:'Valoare',faculty:'Facultate',phone:'Telefon',address:'Adresă'}
 const repeat=['photos','researchTags','achievements','publications']
 const files={photo:'image/jpeg,image/png,image/webp',photos:'image/jpeg,image/png,image/webp',cv:'.pdf,.doc,.docx',file:'.pdf,.doc,.docx',url:'video/mp4'}
@@ -28,12 +28,75 @@ async function refresh(){
 }
 const action=(key,text,cls='')=>`<button class="${cls}" data-action="${esc(key)}">${esc(text)}</button>`
 const roleName={owner:'Administrator principal',admin:'Administrator',editor:'Redactor'}
+
+function contactData(s){
+ const split=v=>String(v||'').split(/[;,\n]+/).map(x=>x.trim()).filter(Boolean)
+ const email=!s.contactsEdited&&(!s.email||s.email.trim()==='catedra.iti.ust@gmail.com')?'iticatedra@gmail.com, catedra.iti@upsc.md':s.email
+ return {...s,emails:split(email).flatMap(v=>v.split(/\s+/)).filter(Boolean),phones:split(s.phone)}
+}
+function contactBlock(s){
+ const v=contactData(s)
+ return `<div class="contactInfo">
+ ${v.address?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.address)}" target="_blank" rel="noopener">${esc(v.address)}</a>`:''}
+ ${v.phones.map(p=>`<a href="tel:${p.replace(/[^\d+]/g,'')}">${esc(p)}</a>`).join('')}
+ ${v.emails.map(e=>`<a href="mailto:${esc(e)}">${esc(e)}</a>`).join('')}
+ ${v.hours?`<div class="text">${esc(v.hours)}</div>`:''}
+ ${v.url&&url(v.url)!=='#'?`<a href="${url(v.url)}" target="_blank" rel="noopener">Facebook ↗</a>`:''}</div>`
+}
+
+function contactsForm(){
+ const v=contactData(list('settings')[0].values)
+ return `<p>Datele apar pe pagina Contact și în subsolul tuturor paginilor.</p>
+ <div class="contactEdit"><form id="contacts">
+ <label>Adresa catedrei<input name="address" maxlength="250" required value="${esc(v.address)}"></label>
+ <label>Telefoane <small>Un număr pe rând</small><textarea name="phone" maxlength="300" rows="2">${esc(v.phones.join('\n'))}</textarea></label>
+ <label>Adrese de e-mail <small>O adresă pe rând</small><textarea name="email" maxlength="600" required rows="2">${esc(v.emails.join('\n'))}</textarea></label>
+ <label>Program de lucru<textarea name="hours" rows="2" maxlength="400" placeholder="Zilele și orele de lucru">${esc(v.hours)}</textarea></label>
+ <label>Link Facebook<input name="url" type="url" placeholder="https://www.facebook.com/…" value="${esc(v.url)}"></label>
+ <button>Salvează și publică</button> <button type="reset" class="outline">Renunță</button>
+ <p role="status"></p></form>
+ <section><h3>Previzualizare</h3><div id="preview"></div>
+ <a class="link" href="index.html?view=contact" target="_blank" rel="noopener">Vezi pagina Contact ↗</a></section></div>`
+}
+function bindContacts(){
+ const form=$('#contacts'),row=list('settings')[0]
+ function values(){
+ const data=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()]))
+ return {...row.values,...data,contactsEdited:true}
+ }
+ function preview(){
+ const data=values()
+ $('#preview').innerHTML=contactBlock(data)
+ const v=contactData(data)
+ form.elements.email.setCustomValidity(!v.emails.length||v.emails.some(e=>!(/^[^\s@,;<>?&#]+@[^\s@,;<>?&#]+\.[^\s@,;<>?&#]+$/).test(e))?'Verifică adresele de e-mail.':'')
+ form.elements.phone.setCustomValidity(v.phones.some(p=>!/\d/.test(p)||!/^[-+() .\d]+$/.test(p))?'Scrie câte un număr pe rând.':'')
+ form.elements.address.setCustomValidity(data.address?'':'Completează adresa.')
+ form.elements.url.setCustomValidity(data.url&&!/^https:\/\/(?:[\w-]+\.)*(?:facebook\.com|fb\.com)(?:[/?#]|$)/i.test(data.url)?'Introdu un link Facebook care începe cu https://.':'')
+ }
+ form.oninput=preview
+ form.onreset=()=>setTimeout(preview,0)
+ preview()
+ form.onsubmit=e=>{
+ e.preventDefault()
+ run(e.submitter,async()=>{
+ const v=values(),parsed=contactData(v)
+ v.email=parsed.emails.join(', ')
+ v.phone=parsed.phones.join('; ')
+ const saved=await check(db.from('iti_content').update({values:v}).eq('id',row.id).eq('updated_at',row.updated_at).select().maybeSingle())
+ if(!saved)throw Error('Datele au fost modificate între timp. Reîncarcă pagina și verifică valorile.')
+ Object.assign(row,saved)
+ toast('Contactele au fost actualizate pe site.')
+ })
+ }
+}
+
 function render(){
- const allowed=Object.keys(sections).filter(k=>role!=='editor'||!['messages','settings','team'].includes(k))
+ const allowed=Object.keys(sections).filter(k=>role!=='editor'||!['messages','settings','team','contacts'].includes(k))
  const sidebar=allowed.map(k=>action('page:'+k,sections[k],k===section?'active':'')).join('')
  let html=''
  if(section==='dashboard'){
  html=`<p>Bun venit, ${esc(email)}. Modificările salvate sunt vizibile pe site-ul conectat la acest proiect Supabase.</p><div class="metrics">${['people','news','media','plans',...(role==='editor'?[]:['messages'])].map(k=>`<button data-action="page:${k}"><strong>${k==='messages'?messages.filter(m=>!m.seen).length:list(k).length}</strong>${k==='messages'?'Mesaje necitite':sections[k]}</button>`).join('')}</div><h2>Conținut recent</h2>`+items([...rows].sort((a,b)=>b.updated_at.localeCompare(a.updated_at)).slice(0,7).filter(r=>allowed.includes(r.kind)))
+ }else if(section==='contacts'){html=contactsForm()
  }else if(section==='messages'){
  html=messages.map(m=>`<article><time>${new Date(m.created_at).toLocaleString('ro-RO')}</time><h3>${esc(m.name)} · ${esc(m.email)}</h3><p class="text">${esc(m.message)}</p>${!m.seen?action('seen:'+m.id,'Marchează citit'):''} ${action('discard:'+m.id,'Șterge','danger')}</article>`).join('')||'Nu există mesaje.'
  }else if(section==='team'){
@@ -45,6 +108,7 @@ function render(){
  html=`<div class="tools"><input type="search" id="find" placeholder="Caută în listă" aria-label="Caută">${section!=='settings'?action('add','+ Adaugă'):''}</div>`+items(list(section))
  }
  app.innerHTML=`<header><div class="wrap top">${brand}<div><a href="index.html" target="_blank" rel="noopener">Vezi site-ul ↗</a> ${action('logout','Deconectare')}</div></div></header><div class="admin wrap"><aside><small>${roleName[role]}</small>${sidebar}</aside><main><small>ADMINISTRARE / CATEDRA ITI</small><h1>${sections[section]}</h1>${html}</main></div>`
+ if(section==='contacts')bindContacts()
  if($('#find'))$('#find').oninput=e=>document.querySelectorAll('.record').forEach(el=>el.hidden=!el.textContent.toLowerCase().includes(e.target.value.toLowerCase()))
  if($('#member'))$('#member').onsubmit=e=>{e.preventDefault();run(e.submitter,async()=>{let v=Object.fromEntries(new FormData(e.target));v.email=v.email.trim().toLowerCase()
  const temporary=v.temporary;delete v.temporary

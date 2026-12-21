@@ -82,3 +82,12 @@ aside .active{background:var(--blue);color:white}
 @media(max-width:1020px){#toggle{display:block!important}nav{display:none}nav.open{display:flex;width:100%}.board,.admin{grid-template-columns:100%}aside{display:flex;overflow:auto}aside button{width:auto;white-space:nowrap}aside small{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:660px){.utility .wrap{gap:10px;justify-content:center}.utility a:nth-child(2){display:none}.brand{font-size:18px}.brand small{font-size:10px}.brand img{width:39px;height:50px}.top{gap:6px}.hero img{position:static;width:100%;height:210px}.hero:before{display:none}.hero div{width:100%;padding:20px}.hero button{top:80px}.grid,.columns,.profile{grid-template-columns:100%}.admin{padding-top:14px;gap:18px}.record div{flex:1 1 65%}.record{justify-content:flex-end}.login,dialog{padding:18px}#toast{font-size:14px}}
 label[hidden]{display:none!important}
+
+.contactInfo{display:grid;gap:7px;justify-items:start;overflow-wrap:anywhere}
+.contactEdit{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:26px;margin-top:24px}
+.contactEdit textarea{min-height:76px;resize:vertical}
+.contactEdit label small{margin-left:6px;font-weight:400}
+.contactEdit section{align-self:start;padding:20px;border:1px solid var(--line);border-radius:10px}
+.contactEdit h3{margin-top:0}
+#preview{background:#091847;color:white;padding:18px;border-radius:6px}
+@media(max-width:760px){.contactEdit{grid-template-columns:100%}.contactEdit button{margin-bottom:8px}}
