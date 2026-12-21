@@ -63,10 +63,27 @@ function updateMetadata(){
  canonical.href=root+(label?'?view='+page+(item?'&'+key+'='+encodeURIComponent(item.id):''):'')
  document.head.append(canonical)
 }
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+function revealSections(){
+ if(!('IntersectionObserver' in window)||reducedMotion.matches)return
+ const observer=new IntersectionObserver(entries=>{
+   let order=0
+   for(const {target,isIntersecting} of entries){
+     if(!isIntersecting)continue
+     observer.unobserve(target)
+     if(reducedMotion.matches)continue
+     const effect=target.animate([{opacity:0,translate:'0 16px'},{opacity:1,translate:'0 0'}],
+       {duration:460,delay:Math.min(order++,4)*65,easing:'cubic-bezier(.22,.7,.25,1)',fill:'backwards'})
+     target.addEventListener('focusin',()=>effect.finish(),{once:true})
+   }
+ },{rootMargin:'0px 0px -12px'})
+ document.querySelectorAll('main article,.facts>div,main details,main .profile,main .columns>section,.board section:last-child,footer .grid>div').forEach(el=>observer.observe(el))
+}
 function render(offline){
  updateMetadata()
  const s=list('settings')[0].values,links=Object.keys(nav).map(k=>a(k)).join('')
  app.innerHTML=`<header><div class="utility"><div class="wrap"><a href="https://upsc.md/">UPSC</a><a href="https://upsc.md/organizare/facultatea-fizica-matematica-ti/">Facultatea FMTI</a><a href="http://orar.upsc.md/">Orar</a><a href="https://simu.upsc.md/">SIMU</a><a href="https://moodle.upsc.md/">Moodle</a><a href="admin.html">Autentificare</a></div></div><div class="wrap top">${brand.replace('href="index.html"','href="./"')}<button id="toggle" aria-expanded="false" aria-controls="primary">Meniu</button><nav id="primary">${links}</nav></div></header><main class="wrap">${offline?'<p>Versiune locală. Conexiunea cu Supabase nu este disponibilă.</p>':''}${page==='home'?'':`<p>${a('home','Prima pagină')} » ${esc(nav[page]||'Profil academic')}</p><h1>${esc(nav[page])}</h1>`}${body(s)}</main><footer><div class="wrap grid"><div><h3>Catedra ITI</h3>${contactBlock(s)}</div><div><h3>Universitate</h3>${esc(s.faculty)}<br><a href="https://upsc.md/">UPSC „Ion Creangă”</a></div><div><h3>Resurse</h3>${a('studenti')} · ${a('media')} · ${a('contact')}<br><a href="admin.html">Administrare</a></div></div></footer>`
+ revealSections()
  const toggle=$('#toggle'),menu=$('nav')
  toggle.onclick=()=>toggle.setAttribute('aria-expanded',menu.classList.toggle('open'))
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('open')){toggle.click();toggle.focus()}})
@@ -81,21 +98,38 @@ function render(offline){
    update()
    const showSlide=step=>{
      index=(index+step+photos.length)%photos.length
-     image.onload=()=>{
-       if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
-         image.animate([{opacity:.35,transform:'translateX('+step*12+'px)'},{opacity:1,transform:'none'}],{duration:340,easing:'ease-out'})
+     const current=index
+     const incoming=new Image()
+     incoming.onload=()=>{
+       if(current!==index)return
+       if(!reducedMotion.matches && image.naturalWidth){
+         const old=image.cloneNode()
+         old.alt=''
+         old.removeAttribute('fetchpriority')
+         old.className='outgoing'
+         image.after(old)
+         old.animate([{opacity:1},{opacity:0}],{duration:520,easing:'ease-in-out'}).onfinish=()=>old.remove()
+       }
+       image.alt='Catedra ITI – fotografia '+(index+1)
+       image.src=incoming.src
+       update()
      }
-     image.alt='Catedra ITI – fotografia '+(index+1)
-     image.src=asset(photos[index])
-     update()
+     incoming.src=asset(photos[index])
    }
    if(image && photos.length>1){
      const control=$('#playback')
-     let paused=false,timer
+     const meter=document.createElement('i')
+     meter.className='slideTimer'
+     meter.setAttribute('aria-hidden','true')
+     control.parentElement.append(meter)
+     const interval=5000
+     let paused=false,timer,progress
      function schedule(){
        clearTimeout(timer)
+       progress?.cancel()
        if(!paused && !document.hidden){
-         timer=setTimeout(()=>{showSlide(1);schedule()},5000)
+         if(!reducedMotion.matches) progress=meter.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],interval)
+         timer=setTimeout(()=>{showSlide(1);schedule()},interval)
        }
      }
      function playback(){
