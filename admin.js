@@ -1,0 +1,110 @@
+
+const sections={dashboard:'Panou principal',news:'Noutăți',people:'Profesori',students:'Activități studențești',awards:'Premianți',programs:'Programe de studii',plans:'Planuri de studii',media:'Galerie foto',videos:'Video și resurse',about:'Despre catedră',history:'Istoric',stats:'Cifre și repere',settings:'Setări site',messages:'Mesaje',team:'Utilizatori',account:'Contul meu'}
+const fields={news:'title dateIso category excerpt content photo photos',people:'name role email photo cv field subjects bio office officeHours researchTags achievements publications',students:'title date text',awards:'title photo',programs:'title text',plans:'title category file',media:'title category photo',videos:'title category url',about:'title text',history:'year title text',stats:'title value',settings:'title faculty photo file email phone address url'}
+const labels={title:'Titlu',dateIso:'Data publicării',category:'Categorie',excerpt:'Rezumat',content:'Textul articolului',photo:'Imagine',photos:'Imagini suplimentare',name:'Nume și prenume',role:'Funcție',email:'E-mail',cv:'CV',field:'Domeniu',subjects:'Discipline',bio:'Biografie',office:'Birou',officeHours:'Consultații',researchTags:'Domenii de cercetare',achievements:'Realizări',publications:'Publicații',date:'Data sau perioada',text:'Conținut',file:'Document',url:'Adresă web',year:'An',value:'Valoare',faculty:'Facultate',phone:'Telefon',address:'Adresă'}
+const repeat=['photos','researchTags','achievements','publications']
+const files={photo:'image/jpeg,image/png,image/webp',photos:'image/jpeg,image/png,image/webp',cv:'.pdf,.doc,.docx',file:'.pdf,.doc,.docx',url:'video/mp4'}
+let role,email,section='dashboard',messages=[],team=[]
+function login(){
+ role=null;rows=[];team=[];messages=[]
+ app.innerHTML=`<header><div class="top wrap">${brand}<a href="index.html">Înapoi la site</a></div></header><main class="login"><small>UPSC · CATEDRA ITI</small><h1>Administrare</h1><p>Acces pentru administratorii și redactorii catedrei.</p><form id="auth"><label>E-mail<input name="email" type="email" autocomplete="username" required></label><label>Parolă<input type="password" autocomplete="current-password" name="password" required></label><button>Autentificare</button></form></main>`
+ $('#auth').onsubmit=e=>{e.preventDefault();run(e.submitter,async()=>{await check(db.auth.signInWithPassword(Object.fromEntries(new FormData(e.target))));await start()})}
+}
+async function start(){
+ const {data:{session}}=await db.auth.getSession()
+ if(!session)return login()
+ email=session.user.email.toLowerCase()
+ try{
+ const me=await check(db.from('iti_team').select('role').eq('email',email).maybeSingle())
+ if(!me)throw Error('Contul nu are acces la administrare.')
+ role=me.role;section='dashboard';await refresh()
+ }catch(e){await db.auth.signOut({scope:'local'});login();throw e}
+}
+async function refresh(){
+ await loadRows()
+ if(role!=='editor')messages=await check(db.from('iti_messages').select('*').order('created_at',{ascending:false}))
+ if(section==='team')team=await check(db.from('iti_team').select('*').order('email'))
+ render()
+}
+const action=(key,text,cls='')=>`<button class="${cls}" data-action="${esc(key)}">${esc(text)}</button>`
+const roleName={owner:'Administrator principal',admin:'Administrator',editor:'Redactor'}
+function render(){
+ const allowed=Object.keys(sections).filter(k=>role!=='editor'||!['messages','settings','team'].includes(k))
+ const sidebar=allowed.map(k=>action('page:'+k,sections[k],k===section?'active':'')).join('')
+ let html=''
+ if(section==='dashboard'){
+ html=`<p>Bun venit, ${esc(email)}. Modificările salvate sunt vizibile pe site-ul conectat la acest proiect Supabase.</p><div class="metrics">${['people','news','media','plans',...(role==='editor'?[]:['messages'])].map(k=>`<button data-action="page:${k}"><strong>${k==='messages'?messages.filter(m=>!m.seen).length:list(k).length}</strong>${k==='messages'?'Mesaje necitite':sections[k]}</button>`).join('')}</div><h2>Conținut recent</h2>`+items([...rows].sort((a,b)=>b.updated_at.localeCompare(a.updated_at)).slice(0,7).filter(r=>allowed.includes(r.kind)))
+ }else if(section==='messages'){
+ html=messages.map(m=>`<article><time>${new Date(m.created_at).toLocaleString('ro-RO')}</time><h3>${esc(m.name)} · ${esc(m.email)}</h3><p class="text">${esc(m.message)}</p>${!m.seen?action('seen:'+m.id,'Marchează citit'):''} ${action('discard:'+m.id,'Șterge','danger')}</article>`).join('')||'Nu există mesaje.'
+ }else if(section==='team'){
+ html=role==='owner'?`<form id="member"><h3>Acordă acces</h3><p>Pentru un cont nou, verifică identitatea persoanei și alege o parolă temporară unică. Comunică parola separat. Pentru un cont existent, lasă parola necompletată și verifică adresa înainte de a acorda accesul.</p><label>E-mail<input type="email" required name="email"></label><label>Rol<select name="role"><option value="editor">Redactor</option><option value="admin">Administrator</option></select></label><label>Parolă temporară pentru cont nou<input type="password" name="temporary" autocomplete="new-password" minlength="14" maxlength="64"></label><button>Salvează accesul</button></form>`:''
+ html+=team.map((m,i)=>`<article>${esc(m.email)} · ${roleName[m.role]} ${role==='owner'&&m.role!=='owner'?action('revoke:'+i,'Revocă','danger'):''}</article>`).join('')
+ }else if(section==='account'){
+ html=`<p>${esc(email)} · ${roleName[role]}</p><form id="password"><label>Parolă nouă<input type="password" name="password" autocomplete="new-password" required minlength="14" maxlength="64"></label><label>Repetă parola<input type="password" name="repeat" autocomplete="new-password" required minlength="14"></label><button>Schimbă parola</button></form>`
+ }else{
+ html=`<div class="tools"><input type="search" id="find" placeholder="Caută în listă" aria-label="Caută">${section!=='settings'?action('add','+ Adaugă'):''}</div>`+items(list(section))
+ }
+ app.innerHTML=`<header><div class="wrap top">${brand}<div><a href="index.html" target="_blank" rel="noopener">Vezi site-ul ↗</a> ${action('logout','Deconectare')}</div></div></header><div class="admin wrap"><aside><small>${roleName[role]}</small>${sidebar}</aside><main><small>ADMINISTRARE / CATEDRA ITI</small><h1>${sections[section]}</h1>${html}</main></div>`
+ if($('#find'))$('#find').oninput=e=>document.querySelectorAll('.record').forEach(el=>el.hidden=!el.textContent.toLowerCase().includes(e.target.value.toLowerCase()))
+ if($('#member'))$('#member').onsubmit=e=>{e.preventDefault();run(e.submitter,async()=>{let v=Object.fromEntries(new FormData(e.target));v.email=v.email.trim().toLowerCase()
+ const temporary=v.temporary;delete v.temporary
+ if(temporary){
+ const {error}=await db.functions.invoke('iti-team',{body:{...v,password:temporary}})
+ if(error)throw Error('Crearea contului a eșuat. Verifică dacă adresa există deja și dacă parola respectă cerințele.')
+ }else if(team.some(m=>m.email===v.email))await check(db.from('iti_team').update({role:v.role}).eq('email',v.email).select().single())
+ else if(confirm('Acorzi acces unui cont existent cu adresa '+v.email+'?')) await check(db.from('iti_team').insert(v));else return
+ await refresh();toast('Acces salvat.')})}
+ if($('#password'))$('#password').onsubmit=e=>{e.preventDefault();let f=e.target;run(e.submitter,async()=>{let v=Object.fromEntries(new FormData(f));if(v.password!==v.repeat)throw Error('Parolele nu coincid.');await check(db.auth.updateUser({password:v.password}));await db.auth.signOut({scope:"others"});f.reset();toast('Parola a fost schimbată.')})}
+}
+function items(records){
+ return records.map(({id,kind,values:v})=>`<article class="record">${pic(v.photo)}<div><small>${sections[kind]} · ${esc(v.category||v.role||v.year||v.date||v.dateIso||'')}</small><h3>${esc(v.name||v.title)}</h3></div>${action('edit:'+id,'Editează','outline')}${kind!=='settings'?action('remove:'+id,'Șterge','danger'):''}</article>`).join('')||'<p>Lista este goală.</p>'
+}
+function editor(r){
+ const k=r?.kind||section,v=r?.values||{},names=fields[k].split(' ')
+ show(`<h2>${r?'Editare':'Adăugare'} · ${sections[k]}</h2><form id="edit">${names.map((f,i)=>{
+ const multiple=repeat.includes(f),value=multiple?(v[f]||[]).join('\n'):v[f]??'',required=!i||['dateIso','content'].includes(f)
+ const type={dateIso:'date',email:'email'}[f]||'text'
+ return `<label>${labels[f]}${multiple?' · câte un element pe rând':''}${multiple||['text','content','bio','excerpt','subjects'].includes(f)?`<textarea name="${f}" ${required?'required':''}>${esc(value)}</textarea>`:`<input name="${f}" type="${type}" value="${esc(value)}" ${required?'required':''}>`}</label>${files[f]&&(f!=='url'||k==='videos')?`<label class="upload">Încarcă ${labels[f].toLowerCase()} · max. 50 MB<input type="file" data-field="${f}" accept="${files[f]}" ${multiple?'multiple':''}></label>`:''}`
+ }).join('')}<label>Ordine de afișare<input type="number" name="position" required value="${r?.position??Math.min(0,...list(k).map(x=>x.position))-1}"></label><p>Salvarea publică imediat modificările. Încarcă numai fișiere destinate publicului.</p><button>Salvează și publică</button></form>`)
+ const form=$('#edit')
+ form.onsubmit=e=>{e.preventDefault();run(e.submitter,async()=>{
+ const result={...v}
+ for(const f of names){
+ const val=form.elements.namedItem(f).value.trim()
+ result[f]=repeat.includes(f)?val.split('\n').map(x=>x.trim()).filter(Boolean):val
+ if(files[f]&&[result[f]].flat().some(x=>x&&url(x)==='#'))throw Error('Folosește HTTPS sau o cale locală care începe cu ./')
+ }
+ for(const input of form.querySelectorAll('[type=file]'))for(const file of input.files){
+ if(file.size>52428800)throw Error('Fișierul depășește 50 MB.')
+ const f=input.dataset.field,ext=file.name.split('.').pop().toLowerCase()
+ const path=crypto.randomUUID()+'.'+ext,bucket=db.storage.from('iti-public')
+ await check(bucket.upload(path,file))
+ const u=bucket.getPublicUrl(path).data.publicUrl
+ if(f==='photos')result.photos.push(u);else result[f]=u
+ }
+ if(k==='news')result.displayDate=new Date(result.dateIso+'T12:00:00').toLocaleDateString('ro-RO',{day:'numeric',month:'long',year:'numeric'})
+ if(['plans','media','awards','videos'].includes(k)&&!result.file&&!result.photo&&!result.url)throw Error('Adaugă fișierul sau adresa web.')
+ const patch={values:result,position:Number(form.elements.position.value)}
+ const q=db.from('iti_content')
+ const saved=await check((r?q.update(patch).eq('id',r.id).eq('updated_at',r.updated_at):q.insert({...patch,id:crypto.randomUUID(),kind:k})).select().maybeSingle())
+ if(!saved)throw Error('Înregistrarea a fost modificată sau accesul a fost revocat. Reîncarcă pagina.')
+ modal.close();await refresh();toast('Modificările au fost publicate.')
+ })}
+}
+app.onclick=e=>{
+ const b=e.target.closest('[data-action]');if(!b)return
+ const [op,id]=b.dataset.action.split(':'),r=rows.find(x=>x.id===id)
+ run(b,async()=>{
+ if(op==='logout'){await db.auth.signOut({scope:'local'});return login()}
+ if(op==='page')section=id
+ if(op==='edit'||op==='add')return editor(r)
+ if(op==='remove'&&confirm('Ștergi înregistrarea de pe site? Fișierele rămân în stocare.'))await check(db.from('iti_content').delete().eq('id',id).eq('updated_at',r.updated_at).select().single())
+ if(op==='seen')await check(db.from('iti_messages').update({seen:true}).eq('id',id))
+ if(op==='discard'&&confirm('Ștergi definitiv mesajul?'))await check(db.from('iti_messages').delete().eq('id',id))
+ if(op==='revoke'&&confirm('Revoci drepturile de administrare?'))await check(db.from('iti_team').delete().eq('email',team[Number(id)].email))
+ await refresh()
+ })
+}
+run(null,start)
+
+
