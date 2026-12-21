@@ -36,7 +36,7 @@ function body(s){
  case 'media':return title('Materiale video și resurse')+block('videos',v=>link(v.url,v.title))+title('Galerie foto')+search()+grid('media',(v,id)=>`<article><button class="thumb" data-image="${id}">${pic(v.photo,v.title)}${esc(v.title)}</button><small>${esc(v.category)}</small></article>`)
  case 'noutati':return (n?`<h1>${esc(n.title)}</h1><time>${esc(n.displayDate||n.dateIso)}</time>${content(n.content)}<div class="grid">${[...new Set([n.photo,...n.photos||[]])].filter(Boolean).map(u=>`<a href="${url(u)}">${pic(u)}</a>`).join('')}</div>`:'')+title('Arhiva noutăților')+search()+grid('news',news)
  case 'contact':return `<div class="columns"><section>${title('Contacte')}${contactBlock(s)}${link(s.address?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.address):'','Hartă')}</section><form id="contact"><label hidden aria-hidden="true">Website<input tabindex="-1" id="fax-site" autocomplete="off"></label>${title('Scrie catedrei')}<label>Nume<input name="name" required maxlength="120"></label><label>E-mail<input type="email" name="email" required maxlength="254"></label><label>Mesaj<textarea name="message" required maxlength="4000"></textarea></label><button>Trimite mesajul</button><p role="status"></p></form></div>`
- default:return `<section class="hero">${pic(s.photo,'Colectivul catedrei ITI').replace('loading="lazy"','fetchpriority="high"')}<div>${esc(s.faculty)}<h1>${esc(s.title)}</h1>${a('despre','Despre catedră »')}<div class="slides"><button id="prev" aria-label="Anterior">‹</button><span role="status"></span><button id="next" aria-label="Următor">›</button></div></div></section><div class="board"><section>${title('Evenimente')}<div class="grid">${list('news').slice(0,3).map(r=>news(r.values,r.id)).join('')}</div>${a('noutati','Toate noutățile »')}</section><section>${title('Anunțuri')}${list('students').slice(0,1).map(r=>a('studenti',r.values.title)).join('')}${a('studenti','Planuri de studii')}${a('profesori','Cadre didactice')}${link(s.file,'Buletin informativ')}</section></div>${title('Partenerii catedrei')}<p>${esc(list('about').find(r=>r.values.title==='Parteneri')?.values.text?.split('\n').join(' · '))}</p>${title('Catedra ITI în cifre')}<div class="facts">${block('stats',v=>`<div><strong>${esc(v.value)}</strong>${esc(v.title)}</div>`)}</div>`
+ default:return `<section class="hero">${pic(s.photo,'Colectivul catedrei ITI').replace('loading="lazy"','fetchpriority="high"')}<div>${esc(s.faculty)}<h1>${esc(s.title)}</h1>${a('despre','Despre catedră »')}<div class="slides"><button id="prev" aria-label="Anterior">‹</button><span role="status"></span><button id="next" aria-label="Următor">›</button><button id="playback" style="font-size:17px;padding:0"></button></div></div></section><div class="board"><section>${title('Evenimente')}<div class="grid">${list('news').slice(0,3).map(r=>news(r.values,r.id)).join('')}</div>${a('noutati','Toate noutățile »')}</section><section>${title('Anunțuri')}${list('students').slice(0,1).map(r=>a('studenti',r.values.title)).join('')}${a('studenti','Planuri de studii')}${a('profesori','Cadre didactice')}${link(s.file,'Buletin informativ')}</section></div>${title('Partenerii catedrei')}<p>${esc(list('about').find(r=>r.values.title==='Parteneri')?.values.text?.split('\n').join(' · '))}</p>${title('Catedra ITI în cifre')}<div class="facts">${block('stats',v=>`<div><strong>${esc(v.value)}</strong>${esc(v.title)}</div>`)}</div>`
  }
 }
 const search=()=>'<input type="search" id="search" aria-label="Caută" placeholder="Caută în această secțiune…">'
@@ -79,7 +79,7 @@ function render(offline){
    let index=0
    const update=()=>{count.textContent=(index+1)+' / '+photos.length}
    update()
-   for(const [id,step] of [['prev',-1],['next',1]]) $('#'+id).onclick=()=>{
+   const showSlide=step=>{
      index=(index+step+photos.length)%photos.length
      image.onload=()=>{
        if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -88,6 +88,30 @@ function render(offline){
      image.alt='Catedra ITI – fotografia '+(index+1)
      image.src=asset(photos[index])
      update()
+   }
+   if(image && photos.length>1){
+     const control=$('#playback')
+     let paused=false,timer
+     function schedule(){
+       clearTimeout(timer)
+       if(!paused && !document.hidden){
+         timer=setTimeout(()=>{showSlide(1);schedule()},5000)
+       }
+     }
+     function playback(){
+       control.textContent=paused?'▶':'Ⅱ'
+       control.title=paused?'Reia prezentarea':'Pauză'
+       control.setAttribute('aria-label',control.title)
+       count.setAttribute('aria-live',paused?'polite':'off')
+       schedule()
+     }
+     control.onclick=()=>{paused=!paused;playback()}
+     for(const [id,step] of [['prev',-1],['next',1]]) $('#'+id).onclick=()=>{
+       showSlide(step)
+       schedule()
+     }
+     document.addEventListener('visibilitychange',schedule)
+     playback()
    }
  }
  app.onclick=e=>{const b=e.target.closest('[data-image]');if(b){const v=rows.find(r=>r.id===decodeURIComponent(b.dataset.image)).values;show(pic(v.photo,v.title)+content(v.title))}}
