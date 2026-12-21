@@ -6,7 +6,7 @@ window.INITIAL=[
   "values": {
    "title": "Catedra de Informatică și Tehnologii Informaționale",
    "faculty": "Facultatea de Fizică, Matematică și Tehnologii Informaționale",
-   "email": "catedra.iti.ust@gmail.com",
+   "email": "iticatedra@gmail.com, catedra.iti@upsc.md",
    "phone": "(022) 22-70-90; (022) 74-79-19",
    "address": "Str. Ghenadie Iablocikin 5, MD-2069, Chișinău",
    "url": "https://www.facebook.com/profile.php?id=61575055871918",
