@@ -127,3 +127,36 @@ nav a:hover,nav a:focus-visible{border-color:#adcaff;text-decoration:none}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  .grid article:hover{transform:translateY(-3px)}
 }
+
+.hero>img.outgoing{background:var(--blue);pointer-events:none}
+.slides{position:relative;width:fit-content}
+.slideTimer{position:absolute;bottom:-10px;left:0;width:100%;height:2px;background:#91d4ff;transform-origin:left;transform:scaleX(0)}
+@media(max-width:800px){.hero>img.outgoing{position:absolute;inset:0 auto auto 0}.hero{position:relative}}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes itiPhoto{from{opacity:0}to{opacity:1}}
+ @keyframes itiZoom{from{opacity:0;transform:scale(.95) translateY(8px)}to{opacity:1;transform:none}}
+ @keyframes itiLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+ .hero>img:not(.outgoing){animation:itiPhoto .6s ease-out}
+ .hero>div{animation:none}
+ .hero h1,.hero a,.slides{animation:itiEnter .45s ease-out backwards}
+ .hero h1{animation-delay:.07s}
+ .hero a{display:inline-block;animation-delay:.14s}
+ .slides{animation-delay:.21s}
+ nav a{position:relative}
+ nav a:hover,nav a:focus-visible,nav a[aria-current]{border-color:transparent}
+ nav a:after{content:'';position:absolute;inset:auto 0 -3px;height:3px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .25s ease}
+ nav a:is(:hover,:focus-visible,[aria-current]):after{transform:scaleX(1)}
+ nav a[aria-current]:after{animation:itiLine .38s ease-out}
+ .slides button,.thumb img,.person img,.brand img,.facts strong{transition:transform .28s ease,box-shadow .28s ease,background-color .2s,color .2s}
+ .slides button:active{transform:scale(.9)}
+ main details[open]>:not(summary){animation:itiEnter .3s ease-out}
+ dialog[open]:has(img){animation:itiZoom .28s ease-out}
+ dialog[open]:has(img)::backdrop{animation:itiPhoto .28s ease-out}
+ #toast:not(:empty){animation:itiPhoto .25s ease-out}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .thumb:hover{filter:none}
+ .thumb:hover img,.person:hover img{transform:translateY(-2px);box-shadow:0 10px 22px #09184722}
+ .brand:hover img,.facts>div:hover strong{transform:scale(1.05)}
+ .slides button:hover:not(:active){transform:scale(1.08)}
+}
