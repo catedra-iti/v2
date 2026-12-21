@@ -160,3 +160,5 @@ nav a:hover,nav a:focus-visible{border-color:#adcaff;text-decoration:none}
  .brand:hover img,.facts>div:hover strong{transform:scale(1.05)}
  .slides button:hover:not(:active){transform:scale(1.08)}
 }
+
+@media(min-width:1021px){.wrap{width:85%}}
