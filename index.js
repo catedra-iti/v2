@@ -56,13 +56,13 @@ function partnerList(){
  const partners=[
  [/kaunas/i,'https://en.ktu.edu/'],[/stockholm/i,'https://www.kth.se/en'],[/hasselt/i,'https://www.uhasselt.be/en'],[/aveiro/i,'https://www.ua.pt/'],[/lisabona/i,'https://www.unl.pt/en/'],[/timsoft/i,''],[/cracovia/i,'https://www.uken.krakow.pl/'],[/craiova/i,'https://www.ucv.ro/'],[/genova/i,'https://unige.it/']]
  const names=list('about').find(r=>r.values.title==='Parteneri')?.values.text||''
- return '<div class="partners">'+names.split(/\n| · /).map(n=>n.trim()).filter(Boolean).map(name=>{
+ return '<div class="partnerBand"><div class="partnerWindow"><div class="partners">'+names.split(/\n| · /).map(n=>n.trim()).filter(Boolean).map(name=>{
  const i=partners.findIndex(([pattern])=>pattern.test(name))
  const href=partners[i]?.[1]
- const logo=href?'<img loading="lazy" src="partner-'+i+([0,8].includes(i)?'.svg':'.png')+'" alt="">':i===5?'<b>TimSoft</b>':icon('school')
+ const logo=href?'<img src="partner-'+i+([0,8].includes(i)?'.svg':'.png')+'" alt="">':i===5?'<b>TimSoft</b>':icon('school')
  const inside='<span class="mark m'+i+'">'+logo+'</span><span>'+esc(name)+'</span>'
  return href?'<a href="'+href+'" target="_blank" rel="noopener">'+inside+'</a>':'<div>'+inside+'</div>'
- }).join('')+'</div>'
+ }).join('')+'</div></div><div class="railControls"><button type="button" aria-label="Partenerul anterior">‹</button><button type="button" aria-label="Pauză parteneri">Ⅱ</button><button type="button" aria-label="Partenerul următor">›</button></div></div>'
 }
 function portrait(v){
  const photo=asset(v.photo)==='./iti-130.png'?'./braicov-upsc.jpg':v.photo
@@ -152,9 +152,20 @@ function render(){
  if(modal.open)modal.close()
  updateMetadata()
  const s=list('settings')[0].values,links=Object.keys(nav).map(k=>a(k)).join('')
- if(!$('#primary')) app.innerHTML=`<header><div class="utility"><div class="wrap"><a href="https://upsc.md/">UPSC</a><a href="https://upsc.md/organizare/facultatea-fizica-matematica-ti/">Facultatea FMTI</a><a href="http://orar.upsc.md/">Orar</a><a href="https://simu.upsc.md/">SIMU</a><a href="https://moodle.upsc.md/">Moodle</a></div></div><div class="wrap top">${brand.replace('href="index.html"','href="./"')}<button id="toggle" aria-expanded="false" aria-controls="primary">Meniu</button><nav id="primary">${links}</nav></div></header><main class="wrap" tabindex="-1"></main>`
+ if(!$('#primary')) app.innerHTML=`<header><div class="utility"><div class="wrap"><a href="https://upsc.md/">UPSC</a><a href="https://upsc.md/organizare/facultatea-fizica-matematica-ti/">Facultatea FMTI</a><a href="http://orar.upsc.md/">Orar</a><a href="https://simu.upsc.md/">SIMU</a><a href="https://moodle.upsc.md/">Moodle</a></div></div><div class="wrap top">${brand.replace('href="index.html"','href="./"')}<button id="toggle" aria-label="Deschide meniul" aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><nav id="primary">${links}</nav></div></header><main class="wrap" tabindex="-1"></main>`
  const main=$('main')
- main.innerHTML=`${offline?'<p>Versiune locală. Conexiunea cu Supabase nu este disponibilă.</p>':''}${page==='home'?'':`<p>${a('home','Prima pagină')} » ${esc(nav[page]||'Profil academic')}</p><h1>${esc(nav[page])}</h1>`}${body(s)}`
+ const parent=page==='profesor'?'profesori':page==='noutati'&&query.has('article')?'noutati':'home'
+ const backLink='<button type="button" class="goBack"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Înapoi</button>'
+ main.innerHTML=`${offline?'<p>Versiune locală. Conexiunea cu Supabase nu este disponibilă.</p>':''}${page==='home'?(history.state?.itiPrevious?'<div class="trail">'+backLink+'</div>':''):`<div class="trail">${backLink}<span>${a('home','Prima pagină')} » ${esc(nav[page]||'Profil academic')}</span></div><h1>${esc(nav[page])}</h1>`}${body(s)}`
+ if($('.goBack'))$('.goBack').onclick=()=>{
+   if(history.state?.itiPrevious)history.back()
+   else{
+     const target=parent==='home'?'./':'?view='+parent
+     if(location.protocol==='file:'){location.href=parent==='home'?'index.html':target;return}
+     history.replaceState(null,'',target)
+     navigate()
+   }
+ }
  main.removeAttribute('aria-busy')
  if(!$('footer')){
    app.insertAdjacentHTML('beforeend',footerHTML(s))
@@ -172,9 +183,8 @@ function render(){
  $('#primary').classList.remove('open')
  $('#toggle').setAttribute('aria-expanded','false')
  revealSections(signal)
- const toggle=$('#toggle'),menu=$('nav')
- toggle.onclick=()=>toggle.setAttribute('aria-expanded',menu.classList.toggle('open'))
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('open')){toggle.click();toggle.focus()}},{signal})
+ setupPartners(signal)
+ if($('#drawer')?.open)$('#drawer').close()
  if($('#search'))$('#search').oninput=e=>document.querySelectorAll('main article').forEach(el=>el.hidden=!el.textContent.toLowerCase().includes(e.target.value.toLowerCase()))
  if($('#contact'))$('#contact').onsubmit=e=>{e.preventDefault();let f=e.target;if(f.querySelector("#fax-site").value)return;run(e.submitter,async()=>{if(Date.now()-Number(sessionStorage.getItem("iti-sent")||0)<30000)throw Error("Așteaptă 30 de secunde înainte de a trimite alt mesaj.");await check(db.from('iti_messages').insert(Object.fromEntries(new FormData(f))));sessionStorage.setItem("iti-sent",String(Date.now()));f.reset();f.querySelector('p').textContent='Mesajul a fost trimis catedrei.'})}
  if($('#prev')){
@@ -244,8 +254,80 @@ function navigate(){
  window.scrollTo(0,0)
  $('main').focus({preventScroll:true})
 }
+function setupPartners(signal){
+ const list=$('.partners')
+ if(!list)return
+ const rail=list.parentElement,band=rail.parentElement
+ if(!list.children.length){band.hidden=true;return}
+ const [back,pause,next]=band.querySelectorAll('button')
+ const copy=list.cloneNode(true)
+ copy.setAttribute('aria-hidden','true')
+ copy.querySelectorAll('a').forEach(item=>item.tabIndex=-1)
+ rail.append(copy)
+ let width,offset=0,last=0,frame,paused=reducedMotion.matches,hover=false,visible=false
+ function size(){
+   width=list.offsetWidth
+   copy.hidden=width<=rail.clientWidth
+   band.querySelector('.railControls').hidden=copy.hidden
+   schedule()
+ }
+ function draw(now){
+   offset=(offset+Math.min(now-last,60)*.032)%width
+   last=now
+   rail.scrollLeft=offset
+   frame=requestAnimationFrame(draw)
+ }
+ function schedule(){
+   cancelAnimationFrame(frame)
+   pause.textContent=paused?'▶':'Ⅱ'
+   pause.setAttribute('aria-label',paused?'Pornește partenerii':'Pauză parteneri')
+   if(!visible||copy.hidden||paused||hover||list.contains(document.activeElement))return
+   last=performance.now()
+   offset=rail.scrollLeft
+   frame=requestAnimationFrame(draw)
+ }
+ const resize=new ResizeObserver(size)
+ resize.observe(rail)
+ resize.observe(list)
+ const watch=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()})
+ watch.observe(rail)
+ rail.onpointerenter=e=>{if(e.pointerType==='mouse'){hover=true;schedule()}}
+ rail.onpointerleave=()=>{hover=false;schedule()}
+ rail.ontouchstart=()=>{paused=true;schedule()}
+ rail.onfocusin=schedule
+ rail.onfocusout=()=>{if(!signal.aborted)queueMicrotask(()=>{if(!signal.aborted)schedule()})}
+ pause.onclick=()=>{paused=!paused;schedule()}
+ for(const [button,dir] of [[back,-1],[next,1]])button.onclick=()=>{
+   paused=true;schedule()
+   const step=width/list.children.length
+   rail.scrollTo({left:((Math.round(rail.scrollLeft/step)+dir)*step+width)%width,behavior:reducedMotion.matches?'instant':'smooth'})
+ }
+ reducedMotion.addEventListener('change',()=>{paused=reducedMotion.matches;schedule()},{signal})
+ signal.addEventListener('abort',()=>{visible=false;watch.disconnect();resize.disconnect();cancelAnimationFrame(frame)})
+}
+function setupHeader(){
+ const top=$('header'),toggle=$('#toggle'),drawer=document.createElement('dialog')
+ drawer.id='drawer'
+ drawer.setAttribute('aria-label','Meniul principal')
+ drawer.innerHTML='<div class="drawerHead"><img src="iti.svg" alt="ITI"><strong>Meniu</strong><button aria-label="Închide meniul" autofocus>×</button></div><nav aria-label="Navigare mobilă"></nav><div class="drawerUtils"></div>'
+ app.append(drawer)
+ const sync=()=>top.classList.toggle('compact',window.scrollY>60)
+ sync()
+ window.addEventListener('scroll',sync,{passive:true})
+ toggle.onclick=()=>{
+   drawer.querySelector('nav').innerHTML=$('#primary').innerHTML
+   drawer.querySelector('.drawerUtils').innerHTML=$('.utility .wrap').innerHTML
+   toggle.setAttribute('aria-expanded','true')
+   drawer.showModal()
+   drawer.scrollTop=0
+ }
+ drawer.onclick=e=>{if(e.target.closest('button')||e.clientX<drawer.getBoundingClientRect().left)drawer.close()}
+ drawer.onclose=()=>toggle.setAttribute('aria-expanded','false')
+ matchMedia('(min-width:1021px)').addEventListener('change',e=>{if(e.matches)drawer.close()})
+}
 function start(){
  render()
+ setupHeader()
  if(!/^https?:$/.test(location.protocol))return
  const base=new URL('./',location.href)
  app.addEventListener('click',event=>{
@@ -257,7 +339,7 @@ function start(){
    const view=dest.searchParams.get('view')||'home'
    if(view!=='profesor'&&!Object.hasOwn(nav,view))return
    event.preventDefault()
-   if(dest.href!==location.href)history.pushState(null,'',dest)
+   if(dest.href!==location.href)history.pushState({itiPrevious:true},'',dest)
    navigate()
  })
  window.addEventListener('popstate',navigate)
