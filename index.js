@@ -4,6 +4,44 @@ function contactData(s){
  const email=!s.contactsEdited&&(!s.email||s.email.trim()==='catedra.iti.ust@gmail.com')?'iticatedra@gmail.com, catedra.iti@upsc.md':s.email
  return {...s,emails:split(email).flatMap(v=>v.split(/\s+/)).filter(Boolean),phones:split(s.phone)}
 }
+function footerHTML(s){
+ const v=contactData(s)
+ const paths={
+ pin:'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0 M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ phone:'M4 3h4l2 5-3 2c1 3 4 6 7 7l2-3 5 2v4c0 3-8 1-13-4S0 3 4 3Z',
+ mail:'M2 5h20v14H2z M2 6l10 8 10-8',
+ clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 6v6l4 2',
+ fb:'M14 22v-9h3l.5-4H14V7q0-2 2-2h2V2h-3q-5 0-5 5v2H7v4h3v9Z',
+ school:'M2 8l10-6 10 6H2 M5 11v7m5-7v7m4-7v7m5-7v7M2 21h20',
+ book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+ cap:'M2 9l10-5 10 5-10 5Z M6 11v6q6 4 12 0v-6 M22 9v7',
+ img:'M3 4h18v16H3Z M3 17l6-6 5 5 3-3 4 4 M17 9a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
+ chat:'M3 4h18v13H9l-6 4Z M8 9h8m-8 4h5',
+ lock:'M5 10h14v11H5Z M8 10V7a4 4 0 1 1 8 0v3 M12 14v3',
+ up:'M12 21V3m-7 7 7-7 7 7',out:'M6 18 18 6M6 6h12v12'
+ }
+ const icon=k=>`<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`
+ const group=(k,links)=>links.length?`<div class="footGroup">${icon(k)}<div>${links.join('')}</div></div>`:''
+ const external=(k,href,label)=>`<a href="${href}" target="_blank" rel="noopener">${icon(k)}<span>${esc(label)}</span>${icon('out')}</a>`
+ return `<footer class="itiFoot" id="subsol"><div class="wrap">
+ <div class="footCols">
+ <section><h3>Catedra ITI</h3>
+ ${v.address?external('pin','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v.address),v.address):''}
+ ${group('phone',v.phones.map(p=>`<a href="tel:${p.replace(/[^\d+]/g,'')}">${esc(p)}</a>`))}
+ ${group('mail',v.emails.map(e=>`<a href="mailto:${esc(e)}">${esc(e)}</a>`))}
+ ${v.hours?group('clock',[`<span class="text">${esc(v.hours)}</span>`]):''}</section>
+ <section><h3>Universitate</h3>
+ ${external('school','https://upsc.md/','UPSC „Ion Creangă”')}
+ ${external('book','https://upsc.md/organizare/facultatea-fizica-matematica-ti/',s.faculty||'Facultatea FMTI')}
+ <a href="?view=despre">${icon('cap')}Despre catedră</a></section>
+ <section><h3>Resurse</h3>
+ <a href="?view=studenti">${icon('cap')}Studenți</a>
+ <a href="?view=media">${icon('img')}Galerie foto și video</a>
+ <a href="?view=contact">${icon('chat')}Contact</a>
+ ${v.url&&url(v.url)!=='#'?external('fb',url(v.url),'Facebook'):''}</section></div>
+ <div class="footBase"><a href="admin.html">${icon('lock')}Administrare</a>
+ <button type="button" id="goTop">Înapoi sus ${icon('up')}</button></div></div></footer>`
+}
 function contactBlock(s){
  const v=contactData(s)
  return `<div class="contactInfo">
@@ -85,7 +123,7 @@ function revealSections(signal){
    }
  },{rootMargin:'0px 0px -12px'})
  signal.addEventListener('abort',()=>observer.disconnect())
- document.querySelectorAll('main article,.facts>div,main details,main .profile,main .columns>section,.board section:last-child,footer .grid>div').forEach(el=>observer.observe(el))
+ document.querySelectorAll('main article,.facts>div,main details,main .profile,main .columns>section,.board section:last-child,.footCols>section').forEach(el=>observer.observe(el))
 }
 let activeView,offline=false
 function render(){
@@ -101,7 +139,13 @@ function render(){
  const main=$('main')
  main.innerHTML=`${offline?'<p>Versiune locală. Conexiunea cu Supabase nu este disponibilă.</p>':''}${page==='home'?'':`<p>${a('home','Prima pagină')} » ${esc(nav[page]||'Profil academic')}</p><h1>${esc(nav[page])}</h1>`}${body(s)}`
  main.removeAttribute('aria-busy')
- if(!$('footer'))app.insertAdjacentHTML('beforeend',`<footer><div class="wrap grid"><div><h3>Catedra ITI</h3>${contactBlock(s)}</div><div><h3>Universitate</h3>${esc(s.faculty)}<br><a href="https://upsc.md/">UPSC „Ion Creangă”</a></div><div><h3>Resurse</h3>${a('studenti')} · ${a('media')} · ${a('contact')}<br><a href="admin.html">Administrare</a></div></div></footer>`)
+ if(!$('footer')){
+   app.insertAdjacentHTML('beforeend',footerHTML(s))
+   $('#goTop').onclick=()=>{
+     window.scrollTo({top:0,behavior:reducedMotion.matches?'instant':'smooth'})
+     $('header .brand').focus({preventScroll:true})
+   }
+ }
  const active=page==='profesor'?'profesori':page
  for(const link of app.querySelectorAll('nav a,footer a[href^="?"]')){
    const route=new URL(link.href).searchParams.get('view')||'home'
