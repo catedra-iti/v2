@@ -49,7 +49,7 @@ function contactBlock(s){
  return row('pin','Adresă',v.address?anchor('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v.address),v.address,true)+'<small>Deschide în Google Maps ↗</small>':'')+
  row('phone','Telefon',v.phones.map(p=>anchor('tel:'+p.replace(/[^0-9+]/g,''),p)).join(''))+
  row('mail','E-mail',v.emails.map(e=>anchor('mailto:'+esc(e),e)).join(''))+
- row('clock','Program',v.hours?content(v.hours,fontStyle(v,'hours')):'')+
+ row('clock','Program',v.hours?(richText(v,'hours')||content(v.hours,fontStyle(v,'hours'))):'')+
  row('fb','Rețele sociale',v.url&&url(v.url)!=='#'?anchor(url(v.url),'Facebook ↗',true):'')
 }
 function partnerList(){
@@ -72,25 +72,27 @@ const content=(v,style="")=>`<p class="text"${style}>${esc(v)}</p>`,link=(v,t)=>
 const block=(k,f)=>list(k).map(({values:v,id})=>f(v,encodeURIComponent(id))).join('')
 const title=t=>`<h2>${esc(t)}</h2>`
 const grid=(k,f)=>`<div class="grid">${block(k,f)}</div>`
-const news=(v,id)=>`<article>${pic(v.photo)}<time>${esc(v.displayDate||v.dateIso)}</time><h3>${a('noutati&article='+id,v.title)}</h3>${content(v.excerpt,fontStyle(v,'excerpt'))}</article>`
+const news=(v,id)=>`<article>${pic(v.photo)}<time>${esc(v.displayDate||v.dateIso)}</time><h3>${a('noutati&article='+id,v.title)}</h3>${(richText(v,'excerpt')||content(v.excerpt,fontStyle(v,'excerpt')))}</article>`
 function olympiad(v){
+ const formatted=richText(v,'text')
+ if(formatted)return '<article><time>'+esc(v.date)+'</time><h3>'+esc(v.title)+'</h3>'+formatted+'</article>'
  const parts=v.text.split(/Anul (?:I|II–IV):/),intro=parts.shift()
  return '<article'+fontStyle(v,'text')+'><time>'+esc(v.date)+'</time><h3>'+esc(v.title)+'</h3>'+intro.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>l.startsWith('•')?`<div>${esc(l)}</div>`:l.endsWith(':')?`<h3>${esc(l)}</h3>`:content(l)).join('')+parts.map((p,i)=>`<table><caption>${i?'Anii II–IV':'Anul I'}</caption>${p.split('\n').filter(l=>l.trim()).map(l=>{let [n,r]=l.trim().replace(/^- /,'').split(' – ');return `<tr><th>${esc(r?.replace(/[.;]$/,''))}</th><td>${esc(n)}</td></tr>`}).join('')}</table>`).join('')+'</article>'
 }
 const titleForPage=k=>'<h1>'+esc(nav[k])+'</h1>'
 function academicProfile(t){
  const info=(key,label,value)=>value?`<div class="academicRow">${icon(key)}<div><b>${label}</b>${value}</div></div>`:''
- const section=(label,items,key)=>items?.length?`<section><h3>${label}</h3>${items.map(item=>content(item,fontStyle(t,key))).join('')}</section>`:''
+ const section=(label,items,key)=>items?.length?`<section><h3>${label}</h3>${richText(t,key)||items.map(item=>content(item,fontStyle(t,key))).join('')}</section>`:''
  return `<article class="profile academic">
  <div class="identity">${portrait(t)}${link(t.cv,'Deschide CV')}</div>
  <div class="academicBody"><h1>${esc(t.name)}</h1><strong>${esc(t.role)}</strong>
- ${t.bio?content(t.bio,fontStyle(t,'bio')):''}
+ ${t.bio?(richText(t,'bio')||content(t.bio,fontStyle(t,'bio'))):''}
  ${info('cap','Domeniu',esc(t.field))}
- ${info('book','Discipline',t.subjects?'<span'+fontStyle(t,'subjects')+'>'+esc(String(t.subjects).trim().replace(/^Discipline\s*:\s*/i,''))+'</span>':'')}
+ ${info('book','Discipline',t.subjects?richText(t,'subjects')||'<span'+fontStyle(t,'subjects')+'>'+esc(String(t.subjects).trim().replace(/^Discipline\s*:\s*/i,''))+'</span>':'')}
  ${info('pin','Adresă',esc(t.office))}
  ${info('clock','Program',esc(t.officeHours))}
  ${info('mail','E-mail',t.email?`<a href="mailto:${esc(t.email)}">${esc(t.email)}</a>`:'')}
- ${t.researchTags?.length?`<section><h3>Interese de cercetare</h3>${t.researchTags.map(x=>'<span class="topic"'+fontStyle(t,'researchTags')+'>'+esc(x)+'</span>').join('')}</section>`:''}
+ ${t.researchTags?.length?`<section><h3>Interese de cercetare</h3>${richText(t,"researchTags")||t.researchTags.map(x=>'<span class="topic"'+fontStyle(t,'researchTags')+'>'+esc(x)+'</span>').join('')}</section>`:''}
  ${section('Realizări',t.achievements,'achievements')}${section('Publicații',t.publications,'publications')}</div></article>`
 }
 function gallery(){
@@ -141,11 +143,11 @@ function body(s){
  switch(page){
  case 'profesor':return t?academicProfile(t):'Profil indisponibil'
  case 'profesori':return search()+grid('people',(v,id)=>`<article class="person"><a class="portrait" href="?view=profesor&id=${id}">${portrait(v)}</a><h3>${a('profesor&id='+id,v.name)}</h3>${content(v.role)}${v.email?`<a class="staffEmail" href="mailto:${esc(v.email)}">${icon("mail")}${esc(v.email)}</a>`:""}</article>`)
- case 'despre':return link(s.file,'Buletinul informativ al catedrei')+block('about',v=>`<details><summary>${esc(v.title)}</summary>${content(v.text,fontStyle(v,'text'))}</details>`)
- case 'tendinte':return block('history',v=>`<article><time>${esc(v.year)}</time><h3>${esc(v.title)}</h3>${content(v.text,fontStyle(v,'text'))}</article>`)
- case 'studenti':return title('Programe de studii')+block('programs',v=>`<details><summary>${esc(v.title)}</summary>${content(v.text,fontStyle(v,'text'))}</details>`)+title('Planuri de studii')+block('plans',v=>link(v.file,v.category+' · '+v.title))+title('Premianții olimpiadelor')+grid('awards',v=>`<a href="${url(v.photo)}">${pic(v.photo,v.title)}${esc(v.title)}</a>`)+title('Activități și repere')+block('students',olympiad)
+ case 'despre':return department(s)
+ case 'tendinte':return block('history',v=>`<article><time>${esc(v.year)}</time><h3>${esc(v.title)}</h3>${(richText(v,'text')||content(v.text,fontStyle(v,'text')))}</article>`)
+ case 'studenti':return title('Programe de studii')+block('programs',v=>`<details><summary>${esc(v.title)}</summary>${(richText(v,'text')||content(v.text,fontStyle(v,'text')))}</details>`)+title('Planuri de studii')+block('plans',v=>link(v.file,v.category+' · '+v.title))+title('Premianții olimpiadelor')+grid('awards',v=>`<a href="${url(v.photo)}">${pic(v.photo,v.title)}${esc(v.title)}</a>`)+title('Activități și repere')+block('students',olympiad)
  case 'media':return title('Materiale video și resurse')+block('videos',v=>link(v.url,v.title))+title('Galerie foto')+gallery()
- case 'noutati':return (n?`<h1>${esc(n.title)}</h1><time>${esc(n.displayDate||n.dateIso)}</time>${content(n.content,fontStyle(n,'content'))}<div class="grid">${[...new Set([n.photo,...n.photos||[]])].filter(Boolean).map(u=>`<a href="${url(u)}">${pic(u)}</a>`).join('')}</div>`:'')+title('Arhiva noutăților')+search()+grid('news',news)
+ case 'noutati':return (n?`<h1>${esc(n.title)}</h1><time>${esc(n.displayDate||n.dateIso)}</time>${(richText(n,'content')||content(n.content,fontStyle(n,'content')))}<div class="grid">${[...new Set([n.photo,...n.photos||[]])].filter(Boolean).map(u=>`<a href="${url(u)}">${pic(u)}</a>`).join('')}</div>`:'')+title('Arhiva noutăților')+search()+grid('news',news)
  case 'contact':return `<div class="columns reach"><section><h2>Date de contact</h2>${contactBlock(s)}</section><form id="contact"><label hidden aria-hidden="true">Website<input tabindex="-1" id="fax-site" autocomplete="off"></label>${title('Scrie catedrei')}<label>Nume<input autocomplete="name" placeholder="Nume și prenume" name="name" required maxlength="120"></label><label>E-mail<input type="email" autocomplete="email" placeholder="nume@exemplu.md" name="email" required maxlength="254"></label><label>Mesaj<textarea placeholder="Cu ce te putem ajuta?" name="message" required maxlength="4000"></textarea></label><button>${icon("mail")} Trimite mesajul</button><p role="status"></p></form></div>`
  default:return `<section class="hero">${pic(s.photo,'Colectivul catedrei ITI').replace('loading="lazy"','fetchpriority="high"')}<div>${esc(s.faculty)}<h1>${esc(s.title)}</h1>${a('despre','Despre catedră »')}</div></section><div class="board"><section>${title('Evenimente')}<div class="grid">${list('news').slice(0,3).map(r=>news(r.values,r.id)).join('')}</div>${a('noutati','Toate noutățile »')}</section><section>${title('Anunțuri')}${list('students').slice(0,1).map(r=>a('studenti',r.values.title)).join('')}${a('studenti','Planuri de studii')}${a('profesori','Cadre didactice')}${link(s.file,'Buletin informativ')}</section></div>${title('Partenerii catedrei')}${partnerList()}${title('Catedra ITI în cifre')}<div class="facts">${block('stats',v=>`<div><strong>${esc(v.value)}</strong>${esc(v.title)}</div>`)}</div>`
  }
@@ -281,6 +283,7 @@ function render(){
    }
  }
  if(page==='media')setupGallery(signal)
+ if(page==='despre')bindDepartment()
 }
 function navigate(){
  render()
@@ -372,5 +375,59 @@ function start(){
  window.addEventListener('popstate',navigate)
 }
 loadRows().catch(()=>{rows=window.INITIAL;offline=true}).then(start)
+
+
+
+function department(s){
+ const themes=['Toate','Prezentare','Studii','Cercetare','Colaborări']
+ const group=t=>/partener|proiect/i.test(t)?4:/disciplin|laborator|specialit|curricul/i.test(t)?2:/cercet|petri|didactica|algebr/i.test(t)?3:1
+ const topics=list('about')
+ return `<section class="deptIntro">
+ <div><small>FACULTATEA FMTI · UPSC</small>
+ <h2>Informatică și Tehnologii Informaționale</h2>
+ <p>La catedră, studenții învață să programeze, să proiecteze aplicații web și să predea informatica. În laboratoare, teoria se îmbină cu exerciții practice, de la construirea algoritmilor până la dezvoltarea de resurse digitale pentru lecții.</p>
+ <div class="deptLinks">${a('profesori','Echipa catedrei')}${a('studenti','Programe de studii')}${a('contact','Contact')}</div></div>
+ <a href="?view=media" class="deptPhoto">${pic(s.photo,'Colectivul catedrei ITI')}<span>Deschide galeria →</span></a></section>
+ <div class="deptNotes">
+ <section>${icon('clock')}<h3>15 octombrie 1985</h3><p>Catedra s-a constituit la Facultatea de Fizică și Matematică a Institutului Pedagogic din Tiraspol. În 1992, colectivul și-a continuat activitatea la Chișinău.</p>${a('tendinte','Repere istorice →')}</section>
+ <section>${icon('book')}<h3>Ce cercetăm</h3><p>Cum pot fi descrise procesele care au loc simultan? Cum se dezvoltă competențele digitale ale viitorilor profesori? Aceste întrebări leagă modelarea matematică de didactica informaticii.</p>${link('https://dir.upsc.md/handle/123456789/8231/Conf-STEAM-UPSC-2025-p92-108.pdf','Studiul UPSC din 2025 (PDF)')}</section>
+ <section>${icon('cap')}<h3>Proiecte și mobilități</h3><p>Prin proiecte precum Tempus WETEN și Erasmus+ TEACH ME, catedra a colaborat cu universități din alte țări pentru modernizarea cursurilor și schimbul de experiență didactică.</p>${s.file?link(s.file,'Buletin informativ'):a('noutati','Noutăți →')}</section>
+ </div>
+ <section class="explore"><div class="exploreTitle"><h2>Descoperă catedra</h2><input type="search" aria-label="Caută în informațiile catedrei" placeholder="Caută discipline, proiecte, persoane…"></div>
+ <div class="themes">${themes.map((t,i)=>'<button type="button" data-group="'+i+'" aria-pressed="'+(!i)+'">'+t+'</button>').join('')}</div>
+ <div class="exploreTools"><output aria-live="polite"></output><button type="button">Deschide toate</button></div>
+ ${topics.map(({values:v})=>'<details data-theme="'+group(v.title)+'"><summary>'+esc(v.title)+'</summary>'+(richText(v,'text')||content(v.text,fontStyle(v,'text')))+'</details>').join('')}
+ </section>`
+}
+function bindDepartment(){
+ const panel=$('.explore'),search=panel.querySelector('input'),toggle=panel.querySelector('.exploreTools button')
+ const items=[...panel.querySelectorAll('details')],tabs=[...panel.querySelectorAll('[data-group]')]
+ const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()
+ let active='0'
+ function update(){
+   const visible=items.filter(d=>!d.hidden)
+   panel.querySelector('output').textContent=visible.length?(visible.length===1?'1 secțiune':visible.length+' secțiuni'):'Niciun rezultat. Încearcă alt cuvânt sau alege „Toate”.'
+   toggle.hidden=!visible.length
+   toggle.textContent=visible.every(d=>d.open)?'Închide toate':'Deschide toate'
+ }
+ function filter(){
+   const term=norm(search.value)
+   tabs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.group===active)))
+   for(const d of items){
+     d.hidden=(active!=='0'&&active!==d.dataset.theme)||!norm(d.textContent).includes(term)
+     d.open=!d.hidden&&!!term
+   }
+   update()
+ }
+ for(const tab of tabs)tab.onclick=()=>{active=tab.dataset.group;filter()}
+ search.oninput=filter
+ toggle.onclick=()=>{
+   const open=items.some(d=>!d.hidden&&!d.open)
+   items.filter(d=>!d.hidden).forEach(d=>d.open=open)
+   update()
+ }
+ items.forEach(d=>d.ontoggle=update)
+ filter()
+}
 
 

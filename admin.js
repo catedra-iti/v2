@@ -40,7 +40,7 @@ function contactBlock(s){
  ${v.address?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.address)}" target="_blank" rel="noopener">${esc(v.address)}</a>`:''}
  ${v.phones.map(p=>`<a href="tel:${p.replace(/[^\d+]/g,'')}">${esc(p)}</a>`).join('')}
  ${v.emails.map(e=>`<a href="mailto:${esc(e)}">${esc(e)}</a>`).join('')}
- ${v.hours?`<div class="text"${fontStyle(v,"hours")}>${esc(v.hours)}</div>`:''}
+ ${v.hours?richText(v,"hours")||`<div class="text"${fontStyle(v,"hours")}>${esc(v.hours)}</div>`:''}
  ${v.url&&url(v.url)!=='#'?`<a href="${url(v.url)}" target="_blank" rel="noopener">Facebook ↗</a>`:''}</div>`
 }
 
@@ -63,7 +63,7 @@ function bindContacts(){
  const fonts=bindFonts(form,row.values,['hours'])
  function values(){
  const data=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()]))
- return {...row.values,...data,fonts:fonts(),contactsEdited:true}
+ return {...row.values,...data,rich:fonts(),contactsEdited:true}
  }
  function preview(){
  const data=values()
@@ -135,7 +135,7 @@ function editor(r){
  const fonts=bindFonts(form,v,['text','content','bio','excerpt','subjects','researchTags','achievements','publications'])
  const crop=k==='people'?bindPortrait(form,v):null
  form.onsubmit=e=>{e.preventDefault();run(e.submitter,async()=>{
- const result={...v,fonts:fonts()}
+ const result={...v,rich:fonts()}
  if(crop)result.crop=crop()
  for(const f of names){
  const val=form.elements.namedItem(f).value.trim()
@@ -177,33 +177,112 @@ run(null,start)
 
 
 
+
 function bindFonts(form,record,keys){
- const choices=[]
+ const editors=[]
+ if(!window.Quill)return ()=>record.rich||{}
+ for(const kind of ['font','size']){
+   const attr=Quill.import('attributors/style/'+kind)
+   attr.whitelist=kind==='font'?[...typefaces.keys()].filter(Boolean):sizes
+   Quill.register(attr,true)
+ }
  for(const area of form.querySelectorAll('textarea')){
    const key=area.name
    if(!keys.includes(key))continue
-   const picker=document.createElement('select')
-   picker.className='fontPicker'
-   picker.setAttribute('aria-label','Font pentru '+(labels[key]||'program'))
-   for(const [id,label] of typefaces){
-     const active=record.fonts?.[key]===id
-     picker.add(new Option('Font · '+label,id,active,active))
+   const label=area.closest('label'),name=labels[key]||'Program de lucru'
+   const box=document.createElement('section')
+   box.className='writer'
+   box.innerHTML='<div class="tools" role="group" aria-label="Formatare · '+esc(name)+'"></div><div class="draft"></div>'
+   label.after(box)
+   const bar=box.firstElementChild
+   const q=new Quill(box.lastElementChild,{theme:null,formats:['font','size','bold','italic','underline','align'],modules:{toolbar:false,history:{userOnly:true}}})
+   q.root.setAttribute('aria-label',name)
+   q.root.setAttribute('aria-multiline','true')
+   q.root.setAttribute('role','textbox')
+   const base=record.fonts?.[key]
+   if(typefaces.has(base))q.root.style.fontFamily=base
+   const required=area.required
+   area.required=false
+   area.hidden=true
+   area.style.display='none'
+   label.onclick=e=>{if(e.target===label)q.focus()}
+   let dirty=false,range=null
+   function reset(){
+     if(richText(record,key))q.setContents(cleanOps(record.rich[key]),'silent')
+     else q.setText(area.defaultValue,'silent')
+     q.history.clear()
+     range=null;dirty=false
    }
-   const preview=()=>area.style.fontFamily=picker.value
-   area.closest('label').before(picker)
-   picker.onchange=preview
-   form.addEventListener('reset',()=>setTimeout(preview,0))
-   preview()
-   choices.push([key,picker])
- }
- return ()=>{
-   const fonts={...record.fonts}
-   for(const [key,picker] of choices){
-     if(picker.value)fonts[key]=picker.value
-     else delete fonts[key]
+   reset()
+   const pick=(type,title,options)=>{
+     const s=document.createElement('select')
+     s.setAttribute('aria-label',title+' · '+name)
+     for(const [id,text] of options)s.add(new Option(text,id))
+     s.onchange=()=>apply(type,s.value||false)
+     bar.append(s)
+     return s
    }
-   return fonts
+   const font=pick('font','Font',[['',base||'Implicit'],...[...typefaces].slice(1)])
+   const size=pick('size','Mărime',[['','Auto'],...sizes.map(n=>[n,n.replace('pt',' pt')])])
+   function apply(type,value){
+     const selection=range&&{index:range.index,length:range.length}
+     if(!q.hasFocus()){
+       q.focus({preventScroll:true})
+       if(selection)q.setSelection(selection.index,selection.length,'silent')
+     }
+     if(type==='clear'){
+       const r=q.getSelection()
+       if(r.length)q.removeFormat(r.index,r.length,'user')
+       else for(const k of ['bold','italic','underline','font','size','align'])q.format(k,false,'user')
+     }else q.format(type,value,'user')
+     range=q.getSelection()
+     refresh()
+   }
+   const buttons=[]
+   function button(type,text,title,val){
+     const b=document.createElement('button')
+     b.type='button';b.title=title;b.setAttribute('aria-label',title);b.innerHTML=text
+     b.onmousedown=e=>e.preventDefault()
+     b.onclick=()=>apply(type,type==='align'?val:b.getAttribute('aria-pressed')!=='true')
+     buttons.push({b,type,val});bar.append(b)
+   }
+   button('bold','<b>B</b>','Îngroșat (Ctrl+B)')
+   button('italic','<i>I</i>','Înclinat (Ctrl+I)')
+   button('underline','<u>U</u>','Subliniat (Ctrl+U)')
+   for(const [val,title,x] of [[false,'La stânga',2],['center','Centrat',5],['right','La dreapta',8],['justify','Justificat',2]]){
+     const w=val==='justify'?20:14
+     button('align','<svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="2" d="M2 4h20M'+x+' 9h'+w+'M2 14h20M'+x+' 19h'+w+'"/></svg>',title,val)
+   }
+   button('clear','T<sub>×</sub>','Șterge formatarea')
+   function refresh(){
+     const a=q.hasFocus()?q.getFormat():q.getFormat(range||{index:0,length:0})
+     font.value=a.font||'';size.value=a.size||''
+     for(const {b,type,val} of buttons)if(type!=='clear')b.setAttribute('aria-pressed',String(type==='align'?(a.align||false)===val:!!a[type]))
+   }
+   q.on('selection-change',r=>{if(r){range=r;refresh()}})
+   q.on('text-change',()=>{
+     dirty=true
+     area.value=q.getText().slice(0,-1)
+     range=q.getSelection()
+     refresh()
+     area.dispatchEvent(new Event('input',{bubbles:true}))
+   })
+   form.addEventListener('reset',()=>setTimeout(()=>{reset();refresh()},0))
+   form.addEventListener('submit',e=>{
+     if((required&&!area.value.trim())||(area.maxLength>0&&area.value.length>area.maxLength)){
+       e.preventDefault();e.stopImmediatePropagation();q.focus()
+       toast(required&&!area.value.trim()?'Completează câmpul „'+name+'”.':'Limita este de '+area.maxLength+' caractere.')
+     }
+   },true)
+   editors.push(out=>{
+     if(!dirty)return
+     const ops=cleanOps(q.getContents().ops)
+     if(ops.some(o=>Object.keys(o.attributes).length))out[key]=ops
+     else delete out[key]
+   })
+   refresh()
  }
+ return ()=>{const out={...record.rich};for(const save of editors)save(out);return out}
 }
 function bindPortrait(form,record){
  const field=form.elements.photo,upload=form.querySelector('[data-field="photo"]')

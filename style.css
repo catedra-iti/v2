@@ -365,3 +365,49 @@ select.fontPicker{margin:10px 0 2px;padding:6px 10px;min-height:34px;width:auto;
 header.compact~#goTop{visibility:visible;opacity:1;transform:none}
 #goTop:is(:hover,:focus-visible){background:#265190;outline:2px solid #b3cdf9;outline-offset:2px}
 @media(prefers-reduced-motion:no-preference){#goTop{transition:opacity .38s,transform .48s ease,visibility .38s,background .2s}}
+
+.formatted{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;margin:12px 0;font-size:12pt;min-width:0;max-width:100%}
+.writer{margin:5px 0 16px;border:1px solid #cbd8eb;border-radius:10px;overflow:hidden;background:#fff;color:#0b2146;min-width:0}
+.writer:focus-within{border-color:#3263a1;box-shadow:0 0 0 2px #306ab21c}
+.writer .tools,.themes,.deptLinks,.exploreTools,.exploreTitle{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.writer .tools{background:#eff4fb;padding:7px;border-bottom:1px solid #d9e3f1;gap:3px}
+.writer .tools button,.writer .tools select{display:inline-flex;align-items:center;justify-content:center;width:auto;height:34px;min-height:0;padding:4px 7px;font:14px Arial,sans-serif;color:#102853;margin:0;background:white;border:1px solid #d8e1ef}
+.writer .tools button{min-width:33px}
+.writer .tools button:is(:hover,[aria-pressed=true]){background:#11396b;color:white}
+.writer .draft{height:auto;font:12pt Inter,Arial,sans-serif}
+.writer .ql-editor{min-height:115px;max-height:42vh;overflow:auto;line-height:1.55;padding:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.writer .ql-editor p{font-size:inherit;color:inherit;margin:0}
+.deptIntro,.deptNotes{display:grid;gap:clamp(18px,2.4vw,44px);margin:20px 0 32px}
+.deptIntro{grid-template-columns:1.08fr 1fr;align-items:center;background:#0a1c48;color:white;overflow:hidden;border-radius:16px}
+.deptIntro>div{padding:clamp(22px,2.6vw,48px)}
+.deptIntro small{letter-spacing:.13em;color:#bcd8ff;font-weight:600}
+.deptIntro h2,.explore h2{font-size:clamp(23px,2vw,34px);background:none;color:inherit;letter-spacing:-.035em;text-align:left;padding:0;margin:12px 0}
+.deptIntro p,.deptNotes p{line-height:1.65}
+.deptLinks{margin-top:20px;gap:10px}
+.deptLinks a,.deptPhoto span{padding:9px 13px;border:1px solid #ffffff65;color:white;border-radius:8px;font-size:14px;font-weight:600}
+.deptLinks a:first-child,.deptLinks a:hover{background:white;color:#0a1c48}
+.deptPhoto{position:relative;align-self:stretch;display:grid;align-items:center;background:#061433}
+.deptPhoto img{width:100%;height:auto;display:block}
+.deptPhoto span{position:absolute;bottom:12px;right:12px;background:#081a41e6}
+.deptNotes{grid-template-columns:repeat(3,1fr)}
+.deptNotes section{padding:20px 8px;border-top:2px solid #c6d8ee}
+.deptNotes svg{color:#245796;vertical-align:middle}
+.deptNotes h3{display:inline;margin-left:9px;vertical-align:middle}
+.deptNotes p{color:#364e6f;margin:12px 0}
+.deptNotes a,.deptNotes .link{display:inline;color:#144f96;font-weight:600;border:0;padding:0}
+.exploreTitle,.exploreTools{justify-content:space-between;gap:12px}
+.exploreTitle input{width:min(100%,420px)}
+.themes{margin:18px 0;gap:8px}
+.themes button,.exploreTools button{font-size:14px;color:#123366;background:#edf3fc;border-radius:24px;padding:9px 16px}
+.themes button:is(:hover,[aria-pressed=true]){background:var(--blue);color:white}
+.exploreTools{font-size:14px;color:#3c5574;margin-bottom:8px}
+.exploreTools button{background:white;text-decoration:underline}
+.explore [hidden]{display:none!important}
+.explore details{padding:0}
+.explore summary{display:flex;align-items:center;justify-content:space-between;background:none;padding:18px 10px;gap:16px;list-style:none}
+.explore summary::-webkit-details-marker{display:none}
+.explore summary:after{content:'+';color:#215ba6;font-size:22px}
+.explore details[open] summary:after{content:'−'}
+.explore summary:hover,.explore details[open] summary{background:#f1f6fd}
+.explore details>:not(summary){padding:4px 12px 16px;line-height:1.7}
+@media(max-width:850px){.deptIntro,.deptNotes{grid-template-columns:1fr;gap:0}.deptNotes{margin-bottom:8px}.writer .tools select{max-width:52%}.themes button{padding:8px 12px}}

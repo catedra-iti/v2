@@ -43,3 +43,33 @@ function portrait(v){
  const image=pic(portraitSource(v.photo),v.name)
  return image&&v.crop?'<span class="portraitFrame">'+image.replace('<img ','<img style="'+frameStyle(v.crop)+'" ')+'</span>':image
 }
+
+// Only text and the explicitly supported styles cross the publishing boundary.
+const sizes=['8','9','10','11','12','14','16','18','20','22','24','26','28','32','36','40','48','60','72'].map(n=>n+'pt')
+function cleanOps(ops){
+ if(!Array.isArray(ops))return []
+ return ops.filter(op=>typeof op?.insert==='string').map(({insert,attributes:a})=>{
+   const attributes={}
+   if(a?.font&&typefaces.has(a.font))attributes.font=a.font
+   if(sizes.includes(a?.size))attributes.size=a.size
+   for(const k of ['bold','italic','underline'])if(a?.[k]===true)attributes[k]=true
+   if(['center','right','justify'].includes(a?.align))attributes.align=a.align
+   return {insert,attributes}
+ })
+}
+function richText(v,key){
+ const data=v.rich?.[key]
+ if(!data)return ''
+ const ops=cleanOps(data)
+ const plain=ops.map(o=>o.insert).join('').trim()
+ if(Array.isArray(v[key])?plain.split('\n').map(x=>x.trim()).filter(Boolean).join('\n')!==v[key].join('\n'):plain!==String(v[key]??'').trim())return ''
+ let html='',line=''
+ for(const {insert,attributes:a} of ops){
+   const style=[a.font&&'font-family:'+a.font,a.size&&'font-size:'+a.size,a.bold&&'font-weight:700',a.italic&&'font-style:italic',a.underline&&'text-decoration:underline'].filter(Boolean).join(';')
+   insert.split('\n').forEach((part,i)=>{
+     if(i){html+='<div style="text-align:'+(a.align||'left')+'">'+(line||'<br>')+'</div>';line=''}
+     if(part)line+=style?'<span style="'+style+'">'+esc(part)+'</span>':esc(part)
+   })
+ }
+ return html||line?'<div class="formatted"'+fontStyle(v,key)+'>'+html+line+'</div>':''
+}
