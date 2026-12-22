@@ -338,3 +338,30 @@ dialog:has(.viewer) .close{position:absolute;right:12px;top:12px;background:#071
  .photoTile span{font-size:12px;padding:24px 8px 6px}
 }
 @media(max-width:480px){.photos{columns:1}}
+
+.viewer{position:relative}
+.viewer div{justify-content:center}
+.viewer div button{position:absolute;top:calc(33dvh + 0px);transform:translateY(-50%);background:#081839c9;color:white;border:1px solid #ffffff80;line-height:1;display:grid;place-items:center}
+.viewer div button:first-child{left:6px}
+.viewer div button:last-child{right:6px}
+.viewer div button:is(:hover,:focus-visible){background:#143b82;transform:translateY(-50%)}
+dialog:has(.viewer) .close{z-index:2}
+.viewer>img{display:block;object-fit:contain}
+.portraitFrame{display:block;overflow:hidden;aspect-ratio:4/5;width:100%;margin:auto;border-radius:10px;background:#edf2f8}
+.person .portraitFrame{width:148px;border:4px solid white;box-shadow:0 4px 15px #08183920;border-radius:14px}
+.identity .portraitFrame{max-width:204px}
+.record .portraitFrame{width:54px;flex:none;margin:0}
+body .portraitFrame>img,.person .portrait .portraitFrame img{display:block;width:100%;height:100%;max-height:none;max-width:none;margin:0;border:0;border-radius:0;box-shadow:none;object-fit:cover;transition:none}
+.cropPanel{padding:16px;border:1px solid #d5e1f4;border-radius:12px;background:#f6f9ff}
+.cropGrid{display:grid;grid-template-columns:minmax(112px,180px) minmax(0,1fr);gap:20px;align-items:center;margin:12px 0}
+.cropGrid .portraitFrame{touch-action:none;cursor:grab;user-select:none}
+.cropGrid .portraitFrame:active{cursor:grabbing}
+.cropGrid input[type=range]{padding:0;height:24px;min-height:0;accent-color:#102457;cursor:pointer}
+.cropGrid label{margin-bottom:6px;font-size:14px}
+.cropGrid button{padding:7px 10px;font-size:13px}
+select.fontPicker{margin:10px 0 2px;padding:6px 10px;min-height:34px;width:auto;max-width:100%;background:#edf4ff;color:#102457;border:1px solid #cad9ef;border-radius:8px}
+@media(max-width:520px){.cropGrid{grid-template-columns:1fr}.cropGrid .portraitFrame{width:150px}}
+#goTop{position:fixed;right:clamp(14px,2vw,38px);bottom:calc(20px + env(safe-area-inset-bottom));z-index:20;width:48px;height:48px;display:grid;place-items:center;border-radius:50%;padding:0;background:var(--blue);border:1px solid #ffffff85;color:white;box-shadow:0 5px 18px #07194045;visibility:hidden;opacity:0;transform:translateY(12px)}
+header.compact~#goTop{visibility:visible;opacity:1;transform:none}
+#goTop:is(:hover,:focus-visible){background:#265190;outline:2px solid #b3cdf9;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){#goTop{transition:opacity .38s,transform .48s ease,visibility .38s,background .2s}}

@@ -40,7 +40,7 @@ function contactBlock(s){
  ${v.address?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.address)}" target="_blank" rel="noopener">${esc(v.address)}</a>`:''}
  ${v.phones.map(p=>`<a href="tel:${p.replace(/[^\d+]/g,'')}">${esc(p)}</a>`).join('')}
  ${v.emails.map(e=>`<a href="mailto:${esc(e)}">${esc(e)}</a>`).join('')}
- ${v.hours?`<div class="text">${esc(v.hours)}</div>`:''}
+ ${v.hours?`<div class="text"${fontStyle(v,"hours")}>${esc(v.hours)}</div>`:''}
  ${v.url&&url(v.url)!=='#'?`<a href="${url(v.url)}" target="_blank" rel="noopener">Facebook ↗</a>`:''}</div>`
 }
 
@@ -60,9 +60,10 @@ function contactsForm(){
 }
 function bindContacts(){
  const form=$('#contacts'),row=list('settings')[0]
+ const fonts=bindFonts(form,row.values,['hours'])
  function values(){
  const data=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()]))
- return {...row.values,...data,contactsEdited:true}
+ return {...row.values,...data,fonts:fonts(),contactsEdited:true}
  }
  function preview(){
  const data=values()
@@ -121,7 +122,7 @@ function render(){
  if($('#password'))$('#password').onsubmit=e=>{e.preventDefault();let f=e.target;run(e.submitter,async()=>{let v=Object.fromEntries(new FormData(f));if(v.password!==v.repeat)throw Error('Parolele nu coincid.');await check(db.auth.updateUser({password:v.password}));await db.auth.signOut({scope:"others"});f.reset();toast('Parola a fost schimbată.')})}
 }
 function items(records){
- return records.map(({id,kind,values:v})=>`<article class="record">${pic(v.photo)}<div><small>${sections[kind]} · ${esc(v.category||v.role||v.year||v.date||v.dateIso||'')}</small><h3>${esc(v.name||v.title)}</h3></div>${action('edit:'+id,'Editează','outline')}${kind!=='settings'?action('remove:'+id,'Șterge','danger'):''}</article>`).join('')||'<p>Lista este goală.</p>'
+ return records.map(({id,kind,values:v})=>`<article class="record">${kind==='people'?portrait(v):pic(v.photo)}<div><small>${sections[kind]} · ${esc(v.category||v.role||v.year||v.date||v.dateIso||'')}</small><h3>${esc(v.name||v.title)}</h3></div>${action('edit:'+id,'Editează','outline')}${kind!=='settings'?action('remove:'+id,'Șterge','danger'):''}</article>`).join('')||'<p>Lista este goală.</p>'
 }
 function editor(r){
  const k=r?.kind||section,v=r?.values||{},names=fields[k].split(' ')
@@ -131,8 +132,11 @@ function editor(r){
  return `<label>${labels[f]}${multiple?' · câte un element pe rând':''}${multiple||['text','content','bio','excerpt','subjects'].includes(f)?`<textarea name="${f}" ${required?'required':''}>${esc(value)}</textarea>`:`<input name="${f}" type="${type}" value="${esc(value)}" ${required?'required':''}>`}</label>${files[f]&&(f!=='url'||k==='videos')?`<label class="upload">Încarcă ${labels[f].toLowerCase()} · max. 50 MB<input type="file" data-field="${f}" accept="${files[f]}" ${multiple?'multiple':''}></label>`:''}`
  }).join('')}<label>Ordine de afișare<input type="number" name="position" required value="${r?.position??Math.min(0,...list(k).map(x=>x.position))-1}"></label><p>Salvarea publică imediat modificările. Încarcă numai fișiere destinate publicului.</p><button>Salvează și publică</button></form>`)
  const form=$('#edit')
+ const fonts=bindFonts(form,v,['text','content','bio','excerpt','subjects','researchTags','achievements','publications'])
+ const crop=k==='people'?bindPortrait(form,v):null
  form.onsubmit=e=>{e.preventDefault();run(e.submitter,async()=>{
- const result={...v}
+ const result={...v,fonts:fonts()}
+ if(crop)result.crop=crop()
  for(const f of names){
  const val=form.elements.namedItem(f).value.trim()
  result[f]=repeat.includes(f)?val.split('\n').map(x=>x.trim()).filter(Boolean):val
@@ -172,3 +176,87 @@ app.onclick=e=>{
 run(null,start)
 
 
+
+function bindFonts(form,record,keys){
+ const choices=[]
+ for(const area of form.querySelectorAll('textarea')){
+   const key=area.name
+   if(!keys.includes(key))continue
+   const picker=document.createElement('select')
+   picker.className='fontPicker'
+   picker.setAttribute('aria-label','Font pentru '+(labels[key]||'program'))
+   for(const [id,label] of typefaces){
+     const active=record.fonts?.[key]===id
+     picker.add(new Option('Font · '+label,id,active,active))
+   }
+   const preview=()=>area.style.fontFamily=picker.value
+   area.closest('label').before(picker)
+   picker.onchange=preview
+   form.addEventListener('reset',()=>setTimeout(preview,0))
+   preview()
+   choices.push([key,picker])
+ }
+ return ()=>{
+   const fonts={...record.fonts}
+   for(const [key,picker] of choices){
+     if(picker.value)fonts[key]=picker.value
+     else delete fonts[key]
+   }
+   return fonts
+ }
+}
+function bindPortrait(form,record){
+ const field=form.elements.photo,upload=form.querySelector('[data-field="photo"]')
+ const box=document.createElement('section')
+ box.className='cropPanel'
+ box.innerHTML=`<strong>Încadrare portret</strong>
+ <div class="cropGrid"><span class="portraitFrame"><img alt="Previzualizare portret" draggable="false"></span>
+ <div><label>Mărire<input type="range" min="1" max="4" step="0.01"></label>
+ <label>Orizontal<input type="range" min="0" max="100" step="0.1"></label>
+ <label>Vertical<input type="range" min="0" max="100" step="0.1"></label>
+ <button class="outline" type="button">Fără decupare</button></div></div>
+ <small>Trage fotografia sau folosește glisoarele. Imaginea originală se păstrează.</small>`
+ upload.closest('label').after(box)
+ const img=box.querySelector('img'),frame=img.parentElement,[zoom,x,y]=box.querySelectorAll('input')
+ let local,active,drag
+ const value=()=>({x:+x.value,y:+y.value,zoom:+zoom.value})
+ function draw(){img.style.cssText=frameStyle(value())}
+ function reset(c){
+   active=!!c
+   const v=framing(c)
+   x.value=v.x;y.value=v.y;zoom.value=v.zoom
+   draw()
+   if(!active)img.style.objectFit='contain'
+ }
+ function apply(){active=true;img.style.objectFit='cover';draw()}
+ box.oninput=apply
+ box.querySelector('button').onclick=()=>reset()
+ function release(){if(local)URL.revokeObjectURL(local);local=null}
+ function load(){
+   release()
+   const file=upload.files[0],path=field.value.trim()
+   box.hidden=!file&&(!path||url(path)==='#')
+   if(box.hidden){img.removeAttribute('src');active=false;return}
+   const src=file?(local=URL.createObjectURL(file)):asset(portraitSource(path))
+   img.src=src
+   reset(!file&&path===record.photo?record.crop:null)
+ }
+ field.oninput=load
+ upload.onchange=load
+ modal.addEventListener('close',release,{once:true})
+ frame.onpointerdown=e=>{
+   if(!img.naturalWidth)return
+   frame.setPointerCapture(e.pointerId)
+   const scale=Math.max(frame.clientWidth/img.naturalWidth,frame.clientHeight/img.naturalHeight)*+zoom.value
+   drag={left:e.clientX,top:e.clientY,dx:img.naturalWidth*scale-frame.clientWidth,dy:img.naturalHeight*scale-frame.clientHeight,...value()}
+ }
+ frame.onpointermove=e=>{
+   if(!drag||!frame.hasPointerCapture(e.pointerId))return
+   if(drag.dx>0.1)x.value=drag.x-100*(e.clientX-drag.left)/drag.dx
+   if(drag.dy>0.1)y.value=drag.y-100*(e.clientY-drag.top)/drag.dy
+   apply()
+ }
+ frame.onlostpointercapture=()=>drag=null
+ load()
+ return ()=>active?value():null
+}
