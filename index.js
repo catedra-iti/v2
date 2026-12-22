@@ -4,8 +4,6 @@ function contactData(s){
  const email=!s.contactsEdited&&(!s.email||s.email.trim()==='catedra.iti.ust@gmail.com')?'iticatedra@gmail.com, catedra.iti@upsc.md':s.email
  return {...s,emails:split(email).flatMap(v=>v.split(/\s+/)).filter(Boolean),phones:split(s.phone)}
 }
-function footerHTML(s){
- const v=contactData(s)
  const paths={
  pin:'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0 M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
  phone:'M4 3h4l2 5-3 2c1 3 4 6 7 7l2-3 5 2v4c0 3-8 1-13-4S0 3 4 3Z',
@@ -21,6 +19,8 @@ function footerHTML(s){
  up:'M12 21V3m-7 7 7-7 7 7',out:'M6 18 18 6M6 6h12v12'
  }
  const icon=k=>`<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`
+function footerHTML(s){
+ const v=contactData(s)
  const group=(k,links)=>links.length?`<div class="footGroup">${icon(k)}<div>${links.join('')}</div></div>`:''
  const external=(k,href,label)=>`<a href="${href}" target="_blank" rel="noopener">${icon(k)}<span>${esc(label)}</span>${icon('out')}</a>`
  return `<footer class="itiFoot" id="subsol"><div class="wrap">
@@ -44,12 +44,29 @@ function footerHTML(s){
 }
 function contactBlock(s){
  const v=contactData(s)
- return `<div class="contactInfo">
- ${v.address?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.address)}" target="_blank" rel="noopener">${esc(v.address)}</a>`:''}
- ${v.phones.map(p=>`<a href="tel:${p.replace(/[^\d+]/g,'')}">${esc(p)}</a>`).join('')}
- ${v.emails.map(e=>`<a href="mailto:${esc(e)}">${esc(e)}</a>`).join('')}
- ${v.hours?`<div class="text">${esc(v.hours)}</div>`:''}
- ${v.url&&url(v.url)!=='#'?`<a href="${url(v.url)}" target="_blank" rel="noopener">Facebook ↗</a>`:''}</div>`
+ const row=(key,label,html)=>html?'<div class="detail">'+icon(key)+'<div><b>'+label+'</b>'+html+'</div></div>':''
+ const anchor=(href,label,external=false)=>'<a href="'+href+'"'+(external?' target="_blank" rel="noopener"':'')+'>'+esc(label)+'</a>'
+ return row('pin','Adresă',v.address?anchor('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v.address),v.address,true)+'<small>Deschide în Google Maps ↗</small>':'')+
+ row('phone','Telefon',v.phones.map(p=>anchor('tel:'+p.replace(/[^0-9+]/g,''),p)).join(''))+
+ row('mail','E-mail',v.emails.map(e=>anchor('mailto:'+esc(e),e)).join(''))+
+ row('clock','Program',v.hours?content(v.hours):'')+
+ row('fb','Rețele sociale',v.url&&url(v.url)!=='#'?anchor(url(v.url),'Facebook ↗',true):'')
+}
+function partnerList(){
+ const partners=[
+ [/kaunas/i,'https://en.ktu.edu/'],[/stockholm/i,'https://www.kth.se/en'],[/hasselt/i,'https://www.uhasselt.be/en'],[/aveiro/i,'https://www.ua.pt/'],[/lisabona/i,'https://www.unl.pt/en/'],[/timsoft/i,''],[/cracovia/i,'https://www.uken.krakow.pl/'],[/craiova/i,'https://www.ucv.ro/'],[/genova/i,'https://unige.it/']]
+ const names=list('about').find(r=>r.values.title==='Parteneri')?.values.text||''
+ return '<div class="partners">'+names.split(/\n| · /).map(n=>n.trim()).filter(Boolean).map(name=>{
+ const i=partners.findIndex(([pattern])=>pattern.test(name))
+ const href=partners[i]?.[1]
+ const logo=href?'<img loading="lazy" src="partner-'+i+([0,8].includes(i)?'.svg':'.png')+'" alt="">':i===5?'<b>TimSoft</b>':icon('school')
+ const inside='<span class="mark m'+i+'">'+logo+'</span><span>'+esc(name)+'</span>'
+ return href?'<a href="'+href+'" target="_blank" rel="noopener">'+inside+'</a>':'<div>'+inside+'</div>'
+ }).join('')+'</div>'
+}
+function portrait(v){
+ const photo=asset(v.photo)==='./iti-130.png'?'./braicov-upsc.jpg':v.photo
+ return pic(photo,v.name)
 }
 const nav={home:'Acasă',despre:'Catedra',profesori:'Profesori',studenti:'Studenți',media:'Media',noutati:'Noutăți',tendinte:'Istoric',contact:'Contact'}
 let query,page
@@ -67,15 +84,15 @@ function body(s){
  const t=rows.find(r=>r.kind==='people'&&r.id===query.get('id'))?.values
  const n=rows.find(r=>r.kind==='news'&&r.id===query.get('article'))?.values
  switch(page){
- case 'profesor':return t?`<div class="profile">${pic(t.photo,t.name)}<div><h1>${esc(t.name)}</h1><b>${esc(t.role)}</b>${[t.bio,t.field,t.subjects,t.office,t.officeHours,t.email,...t.researchTags||[],...t.achievements||[],...t.publications||[]].filter(Boolean).map(content).join('')}${link(t.cv,'Deschide CV')}</div></div>`+a('profesori'):'Profil indisponibil'
- case 'profesori':return search()+grid('people',(v,id)=>`<article class="person">${pic(v.photo,v.name)}<h3>${a('profesor&id='+id,v.name)}</h3>${content(v.role)}${content(v.email)}</article>`)
+ case 'profesor':return t?`<div class="profile">${portrait(t)}<div><h1>${esc(t.name)}</h1><b>${esc(t.role)}</b>${[t.bio,t.field,t.subjects,t.office,t.officeHours,t.email,...t.researchTags||[],...t.achievements||[],...t.publications||[]].filter(Boolean).map(content).join('')}${link(t.cv,'Deschide CV')}</div></div>`+a('profesori'):'Profil indisponibil'
+ case 'profesori':return search()+grid('people',(v,id)=>`<article class="person"><a class="portrait" href="?view=profesor&id=${id}">${portrait(v)}</a><h3>${a('profesor&id='+id,v.name)}</h3>${content(v.role)}${v.email?`<a class="staffEmail" href="mailto:${esc(v.email)}">${icon("mail")}${esc(v.email)}</a>`:""}</article>`)
  case 'despre':return link(s.file,'Buletinul informativ al catedrei')+block('about',v=>`<details><summary>${esc(v.title)}</summary>${content(v.text)}</details>`)
  case 'tendinte':return block('history',v=>`<article><time>${esc(v.year)}</time><h3>${esc(v.title)}</h3>${content(v.text)}</article>`)
  case 'studenti':return title('Programe de studii')+block('programs',v=>`<details><summary>${esc(v.title)}</summary>${content(v.text)}</details>`)+title('Planuri de studii')+block('plans',v=>link(v.file,v.category+' · '+v.title))+title('Premianții olimpiadelor')+grid('awards',v=>`<a href="${url(v.photo)}">${pic(v.photo,v.title)}${esc(v.title)}</a>`)+title('Activități și repere')+block('students',olympiad)
  case 'media':return title('Materiale video și resurse')+block('videos',v=>link(v.url,v.title))+title('Galerie foto')+search()+grid('media',(v,id)=>`<article><button class="thumb" data-image="${id}">${pic(v.photo,v.title)}${esc(v.title)}</button><small>${esc(v.category)}</small></article>`)
  case 'noutati':return (n?`<h1>${esc(n.title)}</h1><time>${esc(n.displayDate||n.dateIso)}</time>${content(n.content)}<div class="grid">${[...new Set([n.photo,...n.photos||[]])].filter(Boolean).map(u=>`<a href="${url(u)}">${pic(u)}</a>`).join('')}</div>`:'')+title('Arhiva noutăților')+search()+grid('news',news)
- case 'contact':return `<div class="columns"><section>${title('Contacte')}${contactBlock(s)}${link(s.address?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.address):'','Hartă')}</section><form id="contact"><label hidden aria-hidden="true">Website<input tabindex="-1" id="fax-site" autocomplete="off"></label>${title('Scrie catedrei')}<label>Nume<input name="name" required maxlength="120"></label><label>E-mail<input type="email" name="email" required maxlength="254"></label><label>Mesaj<textarea name="message" required maxlength="4000"></textarea></label><button>Trimite mesajul</button><p role="status"></p></form></div>`
- default:return `<section class="hero">${pic(s.photo,'Colectivul catedrei ITI').replace('loading="lazy"','fetchpriority="high"')}<div>${esc(s.faculty)}<h1>${esc(s.title)}</h1>${a('despre','Despre catedră »')}<div class="slides"><button id="prev" aria-label="Anterior">‹</button><span role="status"></span><button id="next" aria-label="Următor">›</button><button id="playback" style="font-size:17px;padding:0"></button></div></div></section><div class="board"><section>${title('Evenimente')}<div class="grid">${list('news').slice(0,3).map(r=>news(r.values,r.id)).join('')}</div>${a('noutati','Toate noutățile »')}</section><section>${title('Anunțuri')}${list('students').slice(0,1).map(r=>a('studenti',r.values.title)).join('')}${a('studenti','Planuri de studii')}${a('profesori','Cadre didactice')}${link(s.file,'Buletin informativ')}</section></div>${title('Partenerii catedrei')}<p>${esc(list('about').find(r=>r.values.title==='Parteneri')?.values.text?.split('\n').join(' · '))}</p>${title('Catedra ITI în cifre')}<div class="facts">${block('stats',v=>`<div><strong>${esc(v.value)}</strong>${esc(v.title)}</div>`)}</div>`
+ case 'contact':return `<div class="columns reach"><section><h2>Date de contact</h2>${contactBlock(s)}</section><form id="contact"><label hidden aria-hidden="true">Website<input tabindex="-1" id="fax-site" autocomplete="off"></label>${title('Scrie catedrei')}<label>Nume<input autocomplete="name" placeholder="Nume și prenume" name="name" required maxlength="120"></label><label>E-mail<input type="email" autocomplete="email" placeholder="nume@exemplu.md" name="email" required maxlength="254"></label><label>Mesaj<textarea placeholder="Cu ce te putem ajuta?" name="message" required maxlength="4000"></textarea></label><button>${icon("mail")} Trimite mesajul</button><p role="status"></p></form></div>`
+ default:return `<section class="hero">${pic(s.photo,'Colectivul catedrei ITI').replace('loading="lazy"','fetchpriority="high"')}<div>${esc(s.faculty)}<h1>${esc(s.title)}</h1>${a('despre','Despre catedră »')}<div class="slides"><button id="prev" aria-label="Anterior">‹</button><span role="status"></span><button id="next" aria-label="Următor">›</button><button id="playback" style="font-size:17px;padding:0"></button></div></div></section><div class="board"><section>${title('Evenimente')}<div class="grid">${list('news').slice(0,3).map(r=>news(r.values,r.id)).join('')}</div>${a('noutati','Toate noutățile »')}</section><section>${title('Anunțuri')}${list('students').slice(0,1).map(r=>a('studenti',r.values.title)).join('')}${a('studenti','Planuri de studii')}${a('profesori','Cadre didactice')}${link(s.file,'Buletin informativ')}</section></div>${title('Partenerii catedrei')}${partnerList()}${title('Catedra ITI în cifre')}<div class="facts">${block('stats',v=>`<div><strong>${esc(v.value)}</strong>${esc(v.title)}</div>`)}</div>`
  }
 }
 const search=()=>'<input type="search" id="search" aria-label="Caută" placeholder="Caută în această secțiune…">'
@@ -135,7 +152,7 @@ function render(){
  if(modal.open)modal.close()
  updateMetadata()
  const s=list('settings')[0].values,links=Object.keys(nav).map(k=>a(k)).join('')
- if(!$('#primary')) app.innerHTML=`<header><div class="utility"><div class="wrap"><a href="https://upsc.md/">UPSC</a><a href="https://upsc.md/organizare/facultatea-fizica-matematica-ti/">Facultatea FMTI</a><a href="http://orar.upsc.md/">Orar</a><a href="https://simu.upsc.md/">SIMU</a><a href="https://moodle.upsc.md/">Moodle</a><a href="admin.html">Autentificare</a></div></div><div class="wrap top">${brand.replace('href="index.html"','href="./"')}<button id="toggle" aria-expanded="false" aria-controls="primary">Meniu</button><nav id="primary">${links}</nav></div></header><main class="wrap" tabindex="-1"></main>`
+ if(!$('#primary')) app.innerHTML=`<header><div class="utility"><div class="wrap"><a href="https://upsc.md/">UPSC</a><a href="https://upsc.md/organizare/facultatea-fizica-matematica-ti/">Facultatea FMTI</a><a href="http://orar.upsc.md/">Orar</a><a href="https://simu.upsc.md/">SIMU</a><a href="https://moodle.upsc.md/">Moodle</a></div></div><div class="wrap top">${brand.replace('href="index.html"','href="./"')}<button id="toggle" aria-expanded="false" aria-controls="primary">Meniu</button><nav id="primary">${links}</nav></div></header><main class="wrap" tabindex="-1"></main>`
  const main=$('main')
  main.innerHTML=`${offline?'<p>Versiune locală. Conexiunea cu Supabase nu este disponibilă.</p>':''}${page==='home'?'':`<p>${a('home','Prima pagină')} » ${esc(nav[page]||'Profil academic')}</p><h1>${esc(nav[page])}</h1>`}${body(s)}`
  main.removeAttribute('aria-busy')

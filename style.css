@@ -200,3 +200,38 @@ nav a:hover,nav a:focus-visible{border-color:#adcaff;text-decoration:none}
  .footBase button,.footBase a{gap:6px}
  .footBase button{padding:9px 12px}
 }
+
+.partners{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:24px 0 38px}
+.partners>*{display:flex;align-items:center;gap:18px;padding:18px;border:1px solid var(--line);border-radius:12px;font-weight:600;line-height:1.4;font-size:14px}
+.mark{width:34%;height:68px;display:grid;place-items:center;flex:none;font-size:clamp(16px,1.6vw,24px);color:#2654a0;border-radius:6px}
+.mark img{width:100%;height:68px;object-fit:contain}
+.m6,.m8{background:#102554;padding:6px}
+.m6 img,.m8 img{height:56px}
+.partners a:hover,.partners a:focus-visible{background:#f5f9ff;border-color:#92b1df}
+main .grid:has(.person){grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:22px}
+article.person{text-align:center;padding:24px 12px 18px;border:1px solid #dae4f3;border-radius:15px;background:linear-gradient(#e7eef9 88px,white 88px);display:flex;flex-direction:column;align-items:center}
+article.person[hidden]{display:none}
+.person .portrait{display:block}
+.person .portrait img{width:148px;height:184px;aspect-ratio:auto;object-fit:cover;object-position:50% 24%;border:4px solid white;border-radius:14px;box-shadow:0 4px 15px #0b225627}
+.person h3{margin:8px 0}
+.person .text{margin:0 0 18px;color:#445574;font-size:14px}
+.staffEmail{display:flex;align-items:center;gap:7px;max-width:100%;margin-top:auto;font-size:13px;color:#164c91;min-height:36px}
+.staffEmail svg{flex:none;width:17px}
+.profile>img{margin:auto auto 0;margin-top:0;width:auto;max-height:420px;border-radius:12px;box-shadow:0 6px 20px #0b22561c}
+.reach{gap:0;grid-template-columns:2fr 3fr;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 10px 32px #10255210}
+.reach section,.reach form{padding:clamp(22px,3vw,48px);min-width:0}
+.reach section{background:linear-gradient(145deg,#091847,#153873);color:white}
+.reach h2{text-align:left;background:none;padding:0;font-size:24px;margin:0 0 26px}
+.detail{display:flex;align-items:flex-start;gap:14px;margin:18px 0}
+.detail svg{color:#addcff;flex:none;margin-top:3px}
+.detail b,.detail a,.detail small{display:block}
+.detail b{color:#b6d8ff;font-size:14px;margin-bottom:4px}
+.detail small{color:#c0deff}
+.detail:has(small) small{display:none}
+.detail:has(small) a:after{display:block;content:'Deschide în Google Maps ↗';font-size:13px;color:#c0deff}
+.reach button{display:flex;align-items:center;gap:10px;padding:12px 22px}
+.reach textarea{min-height:132px;resize:vertical}
+.reach :is(input,textarea):focus{outline:2px solid #5687bf;outline-offset:2px}
+@media(max-width:1160px){.partners{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:780px){.reach,.partners{grid-template-columns:100%}.mark{max-width:145px}}
+@media(max-width:450px){.partners>*{padding:12px;gap:12px;font-size:13px}}
