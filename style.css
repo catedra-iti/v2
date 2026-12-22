@@ -235,3 +235,54 @@ article.person[hidden]{display:none}
 @media(max-width:1160px){.partners{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:780px){.reach,.partners{grid-template-columns:100%}.mark{max-width:145px}}
 @media(max-width:450px){.partners>*{padding:12px;gap:12px;font-size:13px}}
+
+/* Bara compactă și meniul lateral */
+header:has(#primary){--gap:clamp(22px,3vw,56px)}
+header.compact .utility{display:none}
+header.compact .top{justify-content:center;gap:var(--gap);padding-block:8px}
+header.compact .brand img{width:60px;height:51px}
+header.compact .brand{font-size:19px}
+header.compact .brand small{font-size:11px}
+#app:has(>footer)>header.compact{top:0}
+#toggle{padding:9px;margin:0}
+#toggle svg{display:block}
+html:has(#drawer[open]){overflow:hidden}
+#drawer{position:fixed;inset:0 0 0 auto;margin:0;width:min(88vw,390px);height:100vh;height:100dvh;max-height:none;max-width:none;padding:0 0 max(20px,env(safe-area-inset-bottom));border-radius:0;color:var(--blue);background:white;overscroll-behavior:contain}
+#drawer::backdrop{background:#04112c99}
+.drawerHead{display:flex;align-items:center;gap:14px;background:var(--blue);color:white;padding:18px 22px;font-size:20px}
+.drawerHead img{width:54px;filter:brightness(0) invert(1)}
+.drawerHead button{margin-left:auto;border:1px solid #ffffff55;padding:0;font-size:30px;width:44px;height:44px;line-height:1}
+#drawer nav{display:grid;gap:0;margin:16px}
+#drawer nav a{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border:0;border-bottom:1px solid #e6ecf4;font-size:16px}
+#drawer nav a:after{content:'›';position:static;transform:none;animation:none;background:none;height:auto;font-size:21px;line-height:1}
+#drawer nav a:is([aria-current],:hover,:focus-visible){color:#13498a;background:#eaf2ff;border-radius:7px}
+.drawerUtils{display:flex;flex-wrap:wrap;gap:4px 20px;padding:0 30px;font-size:14px}
+.drawerUtils a{padding-block:9px}
+@media(max-width:1020px){
+ header.compact .top{justify-content:space-between;gap:6px}
+ header.compact .brand img{width:clamp(44px,14vw,60px);height:auto}
+ header.compact .brand small{font-size:10px}
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes drawerIn{from{transform:translateX(100%)}to{transform:none}}
+ #drawer[open]{animation:drawerIn .27s ease-out}
+ #drawer[open]::backdrop{animation:itiPhoto .22s ease-out}
+}
+/* Bandă de parteneri */
+.partnerBand{margin:22px 0 32px}
+.partnerWindow{display:flex;overflow-x:auto;scrollbar-width:none;overscroll-behavior-inline:contain}
+.partnerWindow::-webkit-scrollbar{display:none}
+.partnerWindow .partners{display:flex;flex:none;gap:0;margin:0}
+.partnerWindow .partners>*{box-sizing:border-box;flex:none;width:clamp(194px,17vw,272px);flex-direction:column;text-align:center;border:0;border-radius:0;gap:14px;padding:12px 14px;font-size:13px;font-weight:500}
+.partnerWindow .partners>*:focus-visible{outline:2px solid #3473af;outline-offset:-3px}
+.partnerWindow .mark{width:85%;max-width:156px;font-size:25px}
+.railControls{display:flex;justify-content:center;gap:10px;margin-top:16px}
+.railControls button{border-radius:50%;width:42px;height:42px;border:1px solid #c6d6e8;color:var(--blue);background:white;padding:0;line-height:1;font-size:26px}
+.railControls button:nth-child(2){background:var(--blue);color:white;font-size:16px}
+.railControls button:hover{background:#20497e;color:white;text-decoration:none}
+
+.trail{display:flex;gap:16px;align-items:center;margin:18px 0;flex-wrap:wrap;font-size:14px}
+.goBack{display:inline-flex;align-items:center;gap:7px;border:1px solid #cedbee;background:#f4f7fd;color:var(--blue);padding:8px 15px;border-radius:24px;min-height:42px}
+.goBack:hover,.goBack:focus-visible{background:var(--blue);color:white;text-decoration:none;filter:none}
+@media(prefers-reduced-motion:no-preference){.goBack svg{transition:transform .2s}.goBack:hover svg{transform:translateX(-3px)}}
+@media(max-width:580px){.trail{margin:12px 0;gap:8px}.trail span{display:none}}
