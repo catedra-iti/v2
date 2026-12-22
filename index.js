@@ -14,7 +14,8 @@ function contactBlock(s){
  ${v.url&&url(v.url)!=='#'?`<a href="${url(v.url)}" target="_blank" rel="noopener">Facebook ↗</a>`:''}</div>`
 }
 const nav={home:'Acasă',despre:'Catedra',profesori:'Profesori',studenti:'Studenți',media:'Media',noutati:'Noutăți',tendinte:'Istoric',contact:'Contact'}
-const query=new URLSearchParams(location.search),page=query.get('view')||'home',a=(k,t)=>`<a href="${k==='home'?'./':'?view='+k}" ${k===page?'aria-current="page"':''}>${esc(t||nav[k])}</a>`
+let query,page
+const a=(k,t)=>`<a href="${k==='home'?'./':'?view='+k}" ${k===page?'aria-current="page"':''}>${esc(t||nav[k])}</a>`
 const content=v=>`<p class="text">${esc(v)}</p>`,link=(v,t)=>v?`<a class="link" href="${url(v)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`:''
 const block=(k,f)=>list(k).map(({values:v,id})=>f(v,encodeURIComponent(id))).join('')
 const title=t=>`<h2>${esc(t)}</h2>`
@@ -40,7 +41,13 @@ function body(s){
  }
 }
 const search=()=>'<input type="search" id="search" aria-label="Caută" placeholder="Caută în această secțiune…">'
+const defaultTitle=document.title
+const description=$('meta[name="description"]'),defaultDescription=description.content
 function updateMetadata(){
+ document.title=defaultTitle
+ description.content=defaultDescription
+ $('link[rel="canonical"]')?.remove()
+ $('meta[name="robots"]')?.remove()
  const root='https://catedra-iti.github.io/v2/'
  const labels={"despre":"Despre catedră","profesori":"Profesori","studenti":"Studenți și programe de studii","media":"Galerie foto și video","noutati":"Noutăți","tendinte":"Istoricul catedrei","contact":"Contact"}
  const profile=page==='profesor', article=page==='noutati'&&query.has('article')
@@ -64,7 +71,7 @@ function updateMetadata(){
  document.head.append(canonical)
 }
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
-function revealSections(){
+function revealSections(signal){
  if(!('IntersectionObserver' in window)||reducedMotion.matches)return
  const observer=new IntersectionObserver(entries=>{
    let order=0
@@ -77,16 +84,36 @@ function revealSections(){
      target.addEventListener('focusin',()=>effect.finish(),{once:true})
    }
  },{rootMargin:'0px 0px -12px'})
+ signal.addEventListener('abort',()=>observer.disconnect())
  document.querySelectorAll('main article,.facts>div,main details,main .profile,main .columns>section,.board section:last-child,footer .grid>div').forEach(el=>observer.observe(el))
 }
-function render(offline){
+let activeView,offline=false
+function render(){
+ activeView?.abort()
+ activeView=new AbortController()
+ const {signal}=activeView
+ query=new URLSearchParams(location.search)
+ page=query.get('view')||'home'
+ if(modal.open)modal.close()
  updateMetadata()
  const s=list('settings')[0].values,links=Object.keys(nav).map(k=>a(k)).join('')
- app.innerHTML=`<header><div class="utility"><div class="wrap"><a href="https://upsc.md/">UPSC</a><a href="https://upsc.md/organizare/facultatea-fizica-matematica-ti/">Facultatea FMTI</a><a href="http://orar.upsc.md/">Orar</a><a href="https://simu.upsc.md/">SIMU</a><a href="https://moodle.upsc.md/">Moodle</a><a href="admin.html">Autentificare</a></div></div><div class="wrap top">${brand.replace('href="index.html"','href="./"')}<button id="toggle" aria-expanded="false" aria-controls="primary">Meniu</button><nav id="primary">${links}</nav></div></header><main class="wrap">${offline?'<p>Versiune locală. Conexiunea cu Supabase nu este disponibilă.</p>':''}${page==='home'?'':`<p>${a('home','Prima pagină')} » ${esc(nav[page]||'Profil academic')}</p><h1>${esc(nav[page])}</h1>`}${body(s)}</main><footer><div class="wrap grid"><div><h3>Catedra ITI</h3>${contactBlock(s)}</div><div><h3>Universitate</h3>${esc(s.faculty)}<br><a href="https://upsc.md/">UPSC „Ion Creangă”</a></div><div><h3>Resurse</h3>${a('studenti')} · ${a('media')} · ${a('contact')}<br><a href="admin.html">Administrare</a></div></div></footer>`
- revealSections()
+ if(!$('#primary')) app.innerHTML=`<header><div class="utility"><div class="wrap"><a href="https://upsc.md/">UPSC</a><a href="https://upsc.md/organizare/facultatea-fizica-matematica-ti/">Facultatea FMTI</a><a href="http://orar.upsc.md/">Orar</a><a href="https://simu.upsc.md/">SIMU</a><a href="https://moodle.upsc.md/">Moodle</a><a href="admin.html">Autentificare</a></div></div><div class="wrap top">${brand.replace('href="index.html"','href="./"')}<button id="toggle" aria-expanded="false" aria-controls="primary">Meniu</button><nav id="primary">${links}</nav></div></header><main class="wrap" tabindex="-1"></main>`
+ const main=$('main')
+ main.innerHTML=`${offline?'<p>Versiune locală. Conexiunea cu Supabase nu este disponibilă.</p>':''}${page==='home'?'':`<p>${a('home','Prima pagină')} » ${esc(nav[page]||'Profil academic')}</p><h1>${esc(nav[page])}</h1>`}${body(s)}`
+ main.removeAttribute('aria-busy')
+ if(!$('footer'))app.insertAdjacentHTML('beforeend',`<footer><div class="wrap grid"><div><h3>Catedra ITI</h3>${contactBlock(s)}</div><div><h3>Universitate</h3>${esc(s.faculty)}<br><a href="https://upsc.md/">UPSC „Ion Creangă”</a></div><div><h3>Resurse</h3>${a('studenti')} · ${a('media')} · ${a('contact')}<br><a href="admin.html">Administrare</a></div></div></footer>`)
+ const active=page==='profesor'?'profesori':page
+ for(const link of app.querySelectorAll('nav a,footer a[href^="?"]')){
+   const route=new URL(link.href).searchParams.get('view')||'home'
+   if(route===active)link.setAttribute('aria-current','page')
+   else link.removeAttribute('aria-current')
+ }
+ $('#primary').classList.remove('open')
+ $('#toggle').setAttribute('aria-expanded','false')
+ revealSections(signal)
  const toggle=$('#toggle'),menu=$('nav')
  toggle.onclick=()=>toggle.setAttribute('aria-expanded',menu.classList.toggle('open'))
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('open')){toggle.click();toggle.focus()}})
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('open')){toggle.click();toggle.focus()}},{signal})
  if($('#search'))$('#search').oninput=e=>document.querySelectorAll('main article').forEach(el=>el.hidden=!el.textContent.toLowerCase().includes(e.target.value.toLowerCase()))
  if($('#contact'))$('#contact').onsubmit=e=>{e.preventDefault();let f=e.target;if(f.querySelector("#fax-site").value)return;run(e.submitter,async()=>{if(Date.now()-Number(sessionStorage.getItem("iti-sent")||0)<30000)throw Error("Așteaptă 30 de secunde înainte de a trimite alt mesaj.");await check(db.from('iti_messages').insert(Object.fromEntries(new FormData(f))));sessionStorage.setItem("iti-sent",String(Date.now()));f.reset();f.querySelector('p').textContent='Mesajul a fost trimis catedrei.'})}
  if($('#prev')){
@@ -101,7 +128,7 @@ function render(offline){
      const current=index
      const incoming=new Image()
      incoming.onload=()=>{
-       if(current!==index)return
+       if(signal.aborted||current!==index)return
        if(!reducedMotion.matches && image.naturalWidth){
          const old=image.cloneNode()
          old.alt=''
@@ -144,12 +171,36 @@ function render(offline){
        showSlide(step)
        schedule()
      }
-     document.addEventListener('visibilitychange',schedule)
+     document.addEventListener('visibilitychange',schedule,{signal})
+     signal.addEventListener('abort',()=>{clearTimeout(timer);progress?.cancel()})
      playback()
    }
  }
  app.onclick=e=>{const b=e.target.closest('[data-image]');if(b){const v=rows.find(r=>r.id===decodeURIComponent(b.dataset.image)).values;show(pic(v.photo,v.title)+content(v.title))}}
 }
-loadRows().then(()=>render(false)).catch(()=>{rows=window.INITIAL;render(true)})
+function navigate(){
+ render()
+ window.scrollTo(0,0)
+ $('main').focus({preventScroll:true})
+}
+function start(){
+ render()
+ if(!/^https?:$/.test(location.protocol))return
+ const base=new URL('./',location.href)
+ app.addEventListener('click',event=>{
+   if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return
+   const link=event.target.closest('a[href]')
+   if(!link||link.target||link.hasAttribute('download'))return
+   const dest=new URL(link.href)
+   if(dest.origin!==base.origin||dest.pathname!==base.pathname||dest.hash)return
+   const view=dest.searchParams.get('view')||'home'
+   if(view!=='profesor'&&!Object.hasOwn(nav,view))return
+   event.preventDefault()
+   if(dest.href!==location.href)history.pushState(null,'',dest)
+   navigate()
+ })
+ window.addEventListener('popstate',navigate)
+}
+loadRows().catch(()=>{rows=window.INITIAL;offline=true}).then(start)
 
 
