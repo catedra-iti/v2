@@ -62,7 +62,7 @@ function partnerList(){
  const logo=href?'<img src="partner-'+i+([0,8].includes(i)?'.svg':'.png')+'" alt="">':i===5?'<b>TimSoft</b>':icon('school')
  const inside='<span class="mark m'+i+'">'+logo+'</span><span>'+esc(name)+'</span>'
  return href?'<a href="'+href+'" target="_blank" rel="noopener">'+inside+'</a>':'<div>'+inside+'</div>'
- }).join('')+'</div></div><div class="railControls"><button type="button" aria-label="Partenerul anterior">‹</button><button type="button" aria-label="Pauză parteneri">Ⅱ</button><button type="button" aria-label="Partenerul următor">›</button></div></div>'
+ }).join('')+'</div></div></div>'
 }
 function portrait(v){
  const photo=asset(v.photo)==='./iti-130.png'?'./braicov-upsc.jpg':v.photo
@@ -80,16 +80,74 @@ function olympiad(v){
  const parts=v.text.split(/Anul (?:I|II–IV):/),intro=parts.shift()
  return '<article><time>'+esc(v.date)+'</time><h3>'+esc(v.title)+'</h3>'+intro.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>l.startsWith('•')?`<div>${esc(l)}</div>`:l.endsWith(':')?`<h3>${esc(l)}</h3>`:content(l)).join('')+parts.map((p,i)=>`<table><caption>${i?'Anii II–IV':'Anul I'}</caption>${p.split('\n').filter(l=>l.trim()).map(l=>{let [n,r]=l.trim().replace(/^- /,'').split(' – ');return `<tr><th>${esc(r?.replace(/[.;]$/,''))}</th><td>${esc(n)}</td></tr>`}).join('')}</table>`).join('')+'</article>'
 }
+const titleForPage=k=>'<h1>'+esc(nav[k])+'</h1>'
+function academicProfile(t){
+ const info=(key,label,value)=>value?`<div class="academicRow">${icon(key)}<div><b>${label}</b>${value}</div></div>`:''
+ const section=(label,items)=>items?.length?`<section><h3>${label}</h3>${items.map(content).join('')}</section>`:''
+ return `<article class="profile academic">
+ <div class="identity">${portrait(t)}${link(t.cv,'Deschide CV')}</div>
+ <div class="academicBody"><h1>${esc(t.name)}</h1><strong>${esc(t.role)}</strong>
+ ${t.bio?content(t.bio):''}
+ ${info('cap','Domeniu',esc(t.field))}
+ ${info('book','Discipline',esc(String(t.subjects||'').replace(/^Discipline\\s*:\\s*/i,'')))}
+ ${info('pin','Adresă',esc(t.office))}
+ ${info('clock','Program',esc(t.officeHours))}
+ ${info('mail','E-mail',t.email?`<a href="mailto:${esc(t.email)}">${esc(t.email)}</a>`:'')}
+ ${t.researchTags?.length?`<section><h3>Interese de cercetare</h3>${t.researchTags.map(x=>'<span class="topic">'+esc(x)+'</span>').join('')}</section>`:''}
+ ${section('Realizări',t.achievements)}${section('Publicații',t.publications)}</div></article>`
+}
+function gallery(){
+ const categories=[...new Set(list('media').map(r=>r.values.category).filter(Boolean))]
+ return `<div class="galleryTools">${search()}<select id="album" aria-label="Album foto"><option value="">Toate albumele</option>${categories.map(c=>'<option>'+esc(c)+'</option>').join('')}</select><output id="totalPhotos"></output></div>
+ <div class="photos">${block('media',(v,id)=>v.photo?`<article data-album="${esc(v.category)}"><button class="photoTile" data-image="${id}">${pic(v.photo,v.title)}<span>${esc(v.title||v.category)}</span></button></article>`:'')}</div>`
+}
+function setupGallery(signal){
+ const tiles=[...document.querySelectorAll('.photos article')]
+ const filter=()=>{
+   const album=$('#album').value,term=$('#search').value.toLowerCase().trim()
+   let n=0
+   for(const tile of tiles){
+     tile.hidden=!!(album&&tile.dataset.album!==album)||!(tile.textContent+' '+tile.dataset.album).toLowerCase().includes(term)
+     if(!tile.hidden)n++
+   }
+   $('#totalPhotos').textContent=n===1?'1 fotografie':n+' fotografii'
+ }
+ $('#search').oninput=$('#album').onchange=filter
+ filter()
+ $('.photos').onclick=e=>{
+   const hit=e.target.closest('[data-image]')
+   if(!hit)return
+   const items=tiles.filter(x=>!x.hidden).map(x=>x.querySelector('button'))
+   let i=items.indexOf(hit)
+   show('<div class="viewer"><img alt=""><div><button aria-label="Fotografia precedentă">‹</button><span aria-live="polite"></span><button aria-label="Fotografia următoare">›</button></div></div>')
+   const view=$('.viewer'),img=view.querySelector('img')
+   function step(d){
+     i=(i+d+items.length)%items.length
+     const item=items[i]
+     img.src=item.querySelector('img').src
+     img.alt=item.textContent
+     view.querySelector('span').textContent=(i+1)+' / '+items.length+' · '+item.textContent
+   }
+   step(0)
+   const [prev,next]=view.querySelectorAll('button')
+   prev.onclick=()=>step(-1);next.onclick=()=>step(1)
+   let x
+   img.ontouchstart=e=>{x=e.touches[0].clientX}
+   img.ontouchend=e=>{const d=e.changedTouches[0].clientX-x;if(Math.abs(d)>48)step(d<0?1:-1)}
+   modal.onkeydown=e=>{if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)}
+   modal.addEventListener('close',()=>{modal.onkeydown=null},{once:true,signal})
+ }
+}
 function body(s){
  const t=rows.find(r=>r.kind==='people'&&r.id===query.get('id'))?.values
  const n=rows.find(r=>r.kind==='news'&&r.id===query.get('article'))?.values
  switch(page){
- case 'profesor':return t?`<div class="profile">${portrait(t)}<div><h1>${esc(t.name)}</h1><b>${esc(t.role)}</b>${[t.bio,t.field,t.subjects,t.office,t.officeHours,t.email,...t.researchTags||[],...t.achievements||[],...t.publications||[]].filter(Boolean).map(content).join('')}${link(t.cv,'Deschide CV')}</div></div>`+a('profesori'):'Profil indisponibil'
+ case 'profesor':return t?academicProfile(t):'Profil indisponibil'
  case 'profesori':return search()+grid('people',(v,id)=>`<article class="person"><a class="portrait" href="?view=profesor&id=${id}">${portrait(v)}</a><h3>${a('profesor&id='+id,v.name)}</h3>${content(v.role)}${v.email?`<a class="staffEmail" href="mailto:${esc(v.email)}">${icon("mail")}${esc(v.email)}</a>`:""}</article>`)
  case 'despre':return link(s.file,'Buletinul informativ al catedrei')+block('about',v=>`<details><summary>${esc(v.title)}</summary>${content(v.text)}</details>`)
  case 'tendinte':return block('history',v=>`<article><time>${esc(v.year)}</time><h3>${esc(v.title)}</h3>${content(v.text)}</article>`)
  case 'studenti':return title('Programe de studii')+block('programs',v=>`<details><summary>${esc(v.title)}</summary>${content(v.text)}</details>`)+title('Planuri de studii')+block('plans',v=>link(v.file,v.category+' · '+v.title))+title('Premianții olimpiadelor')+grid('awards',v=>`<a href="${url(v.photo)}">${pic(v.photo,v.title)}${esc(v.title)}</a>`)+title('Activități și repere')+block('students',olympiad)
- case 'media':return title('Materiale video și resurse')+block('videos',v=>link(v.url,v.title))+title('Galerie foto')+search()+grid('media',(v,id)=>`<article><button class="thumb" data-image="${id}">${pic(v.photo,v.title)}${esc(v.title)}</button><small>${esc(v.category)}</small></article>`)
+ case 'media':return title('Materiale video și resurse')+block('videos',v=>link(v.url,v.title))+title('Galerie foto')+gallery()
  case 'noutati':return (n?`<h1>${esc(n.title)}</h1><time>${esc(n.displayDate||n.dateIso)}</time>${content(n.content)}<div class="grid">${[...new Set([n.photo,...n.photos||[]])].filter(Boolean).map(u=>`<a href="${url(u)}">${pic(u)}</a>`).join('')}</div>`:'')+title('Arhiva noutăților')+search()+grid('news',news)
  case 'contact':return `<div class="columns reach"><section><h2>Date de contact</h2>${contactBlock(s)}</section><form id="contact"><label hidden aria-hidden="true">Website<input tabindex="-1" id="fax-site" autocomplete="off"></label>${title('Scrie catedrei')}<label>Nume<input autocomplete="name" placeholder="Nume și prenume" name="name" required maxlength="120"></label><label>E-mail<input type="email" autocomplete="email" placeholder="nume@exemplu.md" name="email" required maxlength="254"></label><label>Mesaj<textarea placeholder="Cu ce te putem ajuta?" name="message" required maxlength="4000"></textarea></label><button>${icon("mail")} Trimite mesajul</button><p role="status"></p></form></div>`
  default:return `<section class="hero">${pic(s.photo,'Colectivul catedrei ITI').replace('loading="lazy"','fetchpriority="high"')}<div>${esc(s.faculty)}<h1>${esc(s.title)}</h1>${a('despre','Despre catedră »')}<div class="slides"><button id="prev" aria-label="Anterior">‹</button><span role="status"></span><button id="next" aria-label="Următor">›</button><button id="playback" style="font-size:17px;padding:0"></button></div></div></section><div class="board"><section>${title('Evenimente')}<div class="grid">${list('news').slice(0,3).map(r=>news(r.values,r.id)).join('')}</div>${a('noutati','Toate noutățile »')}</section><section>${title('Anunțuri')}${list('students').slice(0,1).map(r=>a('studenti',r.values.title)).join('')}${a('studenti','Planuri de studii')}${a('profesori','Cadre didactice')}${link(s.file,'Buletin informativ')}</section></div>${title('Partenerii catedrei')}${partnerList()}${title('Catedra ITI în cifre')}<div class="facts">${block('stats',v=>`<div><strong>${esc(v.value)}</strong>${esc(v.title)}</div>`)}</div>`
@@ -156,7 +214,7 @@ function render(){
  const main=$('main')
  const parent=page==='profesor'?'profesori':page==='noutati'&&query.has('article')?'noutati':'home'
  const backLink='<button type="button" class="goBack"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Înapoi</button>'
- main.innerHTML=`${offline?'<p>Versiune locală. Conexiunea cu Supabase nu este disponibilă.</p>':''}${page==='home'?(history.state?.itiPrevious?'<div class="trail">'+backLink+'</div>':''):`<div class="trail">${backLink}<span>${a('home','Prima pagină')} » ${esc(nav[page]||'Profil academic')}</span></div><h1>${esc(nav[page])}</h1>`}${body(s)}`
+ main.innerHTML=`${offline?'<p>Versiune locală. Conexiunea cu Supabase nu este disponibilă.</p>':''}${page==='home'?(history.state?.itiPrevious?'<div class="trail">'+backLink+'</div>':''):`<div class="trail">${backLink}<span>${a('home','Prima pagină')} » ${esc(nav[page]||'Profil academic')}</span></div>${page==='profesor'?'':titleForPage(page)}`}${body(s)}`
  if($('.goBack'))$('.goBack').onclick=()=>{
    if(history.state?.itiPrevious)history.back()
    else{
@@ -247,7 +305,7 @@ function render(){
      playback()
    }
  }
- app.onclick=e=>{const b=e.target.closest('[data-image]');if(b){const v=rows.find(r=>r.id===decodeURIComponent(b.dataset.image)).values;show(pic(v.photo,v.title)+content(v.title))}}
+ if(page==='media')setupGallery(signal)
 }
 function navigate(){
  render()
@@ -259,7 +317,8 @@ function setupPartners(signal){
  if(!list)return
  const rail=list.parentElement,band=rail.parentElement
  if(!list.children.length){band.hidden=true;return}
- const [back,pause,next]=band.querySelectorAll('button')
+ rail.tabIndex=0
+ rail.setAttribute('aria-label','Partenerii catedrei')
  const copy=list.cloneNode(true)
  copy.setAttribute('aria-hidden','true')
  copy.querySelectorAll('a').forEach(item=>item.tabIndex=-1)
@@ -268,7 +327,6 @@ function setupPartners(signal){
  function size(){
    width=list.offsetWidth
    copy.hidden=width<=rail.clientWidth
-   band.querySelector('.railControls').hidden=copy.hidden
    schedule()
  }
  function draw(now){
@@ -279,9 +337,7 @@ function setupPartners(signal){
  }
  function schedule(){
    cancelAnimationFrame(frame)
-   pause.textContent=paused?'▶':'Ⅱ'
-   pause.setAttribute('aria-label',paused?'Pornește partenerii':'Pauză parteneri')
-   if(!visible||copy.hidden||paused||hover||list.contains(document.activeElement))return
+   if(!visible||copy.hidden||paused||hover||rail===document.activeElement||list.contains(document.activeElement))return
    last=performance.now()
    offset=rail.scrollLeft
    frame=requestAnimationFrame(draw)
@@ -296,12 +352,8 @@ function setupPartners(signal){
  rail.ontouchstart=()=>{paused=true;schedule()}
  rail.onfocusin=schedule
  rail.onfocusout=()=>{if(!signal.aborted)queueMicrotask(()=>{if(!signal.aborted)schedule()})}
- pause.onclick=()=>{paused=!paused;schedule()}
- for(const [button,dir] of [[back,-1],[next,1]])button.onclick=()=>{
-   paused=true;schedule()
-   const step=width/list.children.length
-   rail.scrollTo({left:((Math.round(rail.scrollLeft/step)+dir)*step+width)%width,behavior:reducedMotion.matches?'instant':'smooth'})
- }
+ rail.ontouchend=()=>{paused=reducedMotion.matches;schedule()}
+ rail.ontouchcancel=rail.ontouchend
  reducedMotion.addEventListener('change',()=>{paused=reducedMotion.matches;schedule()},{signal})
  signal.addEventListener('abort',()=>{visible=false;watch.disconnect();resize.disconnect();cancelAnimationFrame(frame)})
 }
@@ -311,7 +363,7 @@ function setupHeader(){
  drawer.setAttribute('aria-label','Meniul principal')
  drawer.innerHTML='<div class="drawerHead"><img src="iti.svg" alt="ITI"><strong>Meniu</strong><button aria-label="Închide meniul" autofocus>×</button></div><nav aria-label="Navigare mobilă"></nav><div class="drawerUtils"></div>'
  app.append(drawer)
- const sync=()=>top.classList.toggle('compact',window.scrollY>60)
+ const sync=()=>{if(scrollY>110)top.classList.add('compact');else if(scrollY<25)top.classList.remove('compact')}
  sync()
  window.addEventListener('scroll',sync,{passive:true})
  toggle.onclick=()=>{
