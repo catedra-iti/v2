@@ -162,3 +162,41 @@ nav a:hover,nav a:focus-visible{border-color:#adcaff;text-decoration:none}
 }
 
 @media(min-width:1021px){.wrap{width:85%}}
+
+.itiFoot{padding:42px 0 18px;border-color:#618ccb;color:#e4edff}
+.footCols{display:grid;grid-template-columns:1.2fr 1.1fr .85fr;gap:4vw}
+.footCols section+section{padding-left:4vw;border-left:1px solid #ffffff26}
+.itiFoot h3{font-size:19px;margin:0 0 16px}
+.itiFoot h3:after{content:"";display:block;width:34px;height:3px;border-radius:3px;background:#83caff;margin-top:10px}
+.itiFoot a,.footGroup,.footBase,.footBase button{display:flex;align-items:center;gap:12px}
+.itiFoot a{width:fit-content;max-width:100%;min-height:42px;padding-block:6px;line-height:1.45}
+.itiFoot svg{color:#94cdff;flex:none}
+.itiFoot a svg:last-child:not(:first-child){width:15px;height:15px;margin-left:auto}
+.footGroup{align-items:flex-start;margin:6px 0}
+.footGroup>svg{margin-top:8px}
+.footGroup a{min-height:36px}
+.footGroup .text{display:block;padding-top:6px}
+.footBase{justify-content:space-between;border-top:1px solid #ffffff30;margin-top:28px;padding-top:16px;font-size:14px;color:#ccdafa}
+.footBase button{border:1px solid #ffffff45;border-radius:24px;padding:9px 16px}
+.itiFoot a:is(:hover,:focus-visible,[aria-current]){color:#99dbff;text-decoration:underline;text-underline-offset:4px}
+.itiFoot :focus-visible{outline:2px solid #a1dcff;outline-offset:3px}
+.footBase button:hover{background:#244477;text-decoration:none;filter:none}
+@media(prefers-reduced-motion:no-preference){
+ .itiFoot a,.itiFoot svg,.footBase button{transition:transform .2s,color .2s,background-color .2s}
+ .itiFoot a:hover{transform:translateX(4px)}
+ .footBase button:hover svg{transform:translateY(-3px)}
+}
+@media(max-width:850px){
+ .footCols{grid-template-columns:1fr 1fr;gap:24px}
+ .footCols section:first-child{grid-column:1/-1}
+ .footCols section+section{border:0;padding:0}
+ .itiFoot a{min-height:44px}
+ .footGroup>svg{margin-top:12px}
+}
+@media(max-width:570px){
+ .footCols{grid-template-columns:1fr}
+ .footCols section+section{border-top:1px solid #ffffff26;padding-top:22px}
+ .footBase{gap:4px;font-size:13px}
+ .footBase button,.footBase a{gap:6px}
+ .footBase button{padding:9px 12px}
+}
