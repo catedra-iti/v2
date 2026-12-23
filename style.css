@@ -432,3 +432,19 @@ dialog:has(.viewer)::backdrop{background:#06112cbb;backdrop-filter:blur(18px);-w
 .drawerHead .brand small{font-size:10px;line-height:1.35}
 .drawerHead button{position:absolute;right:6px;top:8px;width:34px;height:34px;font-size:24px;border-radius:50%}
 @media(prefers-reduced-motion:reduce){article.person,button{transition:none}}
+
+/* University navigation and row-major gallery. */
+header:has(#primary) .utility{display:none}
+#primary .upscMenu{position:relative;margin:0;padding:0;border:0;background:transparent;color:inherit}
+#primary .upscMenu summary{cursor:pointer;padding:9px 0;color:inherit;white-space:nowrap}
+.upscLinks{position:absolute;right:0;top:100%;z-index:30;min-width:190px;background:#fff;color:#142b50;border:1px solid #e0e5ed;border-radius:15px;padding:8px;box-shadow:0 12px 30px #07133130}
+#primary .upscLinks a{display:block;padding:10px 12px;border:0;border-radius:9px;color:#142b50}
+#primary .upscLinks a:hover{background:#edf3fa}
+#primary .upscLinks a:after{display:none}
+.drawerUtils h3{flex-basis:100%;margin:12px 0 0}
+.photos{columns:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+.photos article{margin:0;min-width:0}
+.photos article[hidden]{display:none}
+@media(min-width:1550px){.photos{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:940px){.photos{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+@media(max-width:480px){.photos{grid-template-columns:1fr}}
