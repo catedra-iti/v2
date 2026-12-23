@@ -501,3 +501,27 @@ header:has(#primary) .utility{display:none}
 .photoUploadHint{grid-column:1/-1;color:#526174;font-size:12px}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.photoUploadTile{transition:transform .18s,box-shadow .18s}.photoUploadTile:hover{transform:scale(1.025);box-shadow:0 4px 14px #142b5015}}
 @media(max-width:380px){.photoUploadGrid{grid-template-columns:1fr}}
+
+/* Unified administration theme, isolated from public pages. */
+.adminPage{background:#f5f7fa;color:#142b50}
+.adminPage .admin{gap:24px;align-items:start}
+.adminPage .admin aside,.adminPage .admin main,.adminPage .login{background:white;border:1px solid #e1e5eb;border-radius:18px;padding:22px;box-shadow:0 4px 20px #142b5008;min-width:0}
+.adminPage .admin aside button{border-radius:11px;margin:3px 0;text-align:left}
+.adminPage .admin h2{background:transparent;text-align:left;padding:8px 0}
+.adminPage .record{border:1px solid #e1e5eb;border-radius:14px;background:white;padding:14px;margin:10px 0;box-shadow:0 2px 8px #142b5008}
+.adminPage .record img{border-radius:10px}
+.adminPage .metrics{gap:12px}
+.adminPage .metrics button{flex:1 1 130px;min-height:100px;background:#f8fafc;color:#142b50;border:1px solid #e1e5eb;border-radius:14px}
+.adminPage :is(input:not([type=file]):not([type=checkbox]):not([type=range]):not([type=radio]),textarea,select){border:1px solid #dce2eb;border-radius:12px;background:#fff;color:#142b50;padding:11px}
+.adminPage :is(input,textarea,select):focus-visible{outline:2px solid #739de5;outline-offset:2px}
+.adminPage dialog{border:1px solid #e1e5eb;border-radius:20px;box-shadow:0 18px 65px #142b5030}
+.adminPage dialog::backdrop{background:#142b5066;backdrop-filter:blur(5px)}
+.adminPage .upload{border:1px solid #e1e5eb;border-radius:14px;background:#f8fafc;padding:14px}
+.adminPage .writer{border-radius:14px;border-color:#e1e5eb}
+.adminPage .writer .tools{background:#f8fafc;border-color:#e1e5eb;padding:9px}
+.adminPage .writer .tools :is(button,select){border-radius:8px;padding:4px 7px}
+.adminPage button.outline{background:#f5f7fa;color:#142b50;border:1px solid #dce2eb}
+.adminPage button.danger{background:#fff1f2;color:#a51d35;border:1px solid #f3cbd1}
+.adminPage .photoUploadGrid{background:#fafbfc}
+@media(max-width:1020px){.adminPage .admin{gap:14px}.adminPage .admin aside{padding:10px;gap:8px}.adminPage .admin main{padding:16px}}
+@media(max-width:480px){.adminPage .record{padding:10px}.adminPage .admin main{padding:12px}.adminPage .login{padding:22px}}
