@@ -52,7 +52,8 @@ function cleanOps(ops){
    const attributes={}
    if(a?.font&&typefaces.has(a.font))attributes.font=a.font
    if(sizes.includes(a?.size))attributes.size=a.size
-   for(const k of ['bold','italic','underline'])if(a?.[k]===true)attributes[k]=true
+   for(const k of ['bold','italic','underline','strike'])if(a?.[k]===true)attributes[k]=true
+   for(const k of ['color','background'])if(typeof a?.[k]==='string'&&/^#[0-9a-f]{6}$/i.test(a[k]))attributes[k]=a[k]
    if(['center','right','justify'].includes(a?.align))attributes.align=a.align
    return {insert,attributes}
  })
@@ -65,7 +66,7 @@ function richText(v,key){
  if(Array.isArray(v[key])?plain.split('\n').map(x=>x.trim()).filter(Boolean).join('\n')!==v[key].join('\n'):plain!==String(v[key]??'').trim())return ''
  let html='',line=''
  for(const {insert,attributes:a} of ops){
-   const style=[a.font&&'font-family:'+a.font,a.size&&'font-size:'+a.size,a.bold&&'font-weight:700',a.italic&&'font-style:italic',a.underline&&'text-decoration:underline'].filter(Boolean).join(';')
+   const style=[a.font&&'font-family:'+a.font,a.size&&'font-size:'+a.size,a.bold&&'font-weight:700',a.italic&&'font-style:italic',(a.underline||a.strike)&&'text-decoration:'+([a.underline?'underline':'',a.strike?'line-through':''].filter(Boolean).join(' ')),a.color&&'color:'+a.color,a.background&&'background-color:'+a.background].filter(Boolean).join(';')
    insert.split('\n').forEach((part,i)=>{
      if(i){html+='<div style="text-align:'+(a.align||'left')+'">'+(line||'<br>')+'</div>';line=''}
      if(part)line+=style?'<span style="'+style+'">'+esc(part)+'</span>':esc(part)
