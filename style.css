@@ -491,3 +491,13 @@ header:has(#primary) .utility{display:none}
  header.compact~#goTop:hover{transform:scale(1.09)}
  header.compact~#goTop:active{transform:scale(.98)}
 }
+
+.photoUploadGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px;border:1px solid #e1e5eb;border-radius:16px;background:#fafbfc;margin:12px 0}
+.photoUploadTile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:110px;padding:15px;margin:0;border:1px solid #e0e4eb;border-radius:13px;background:white;color:var(--blue);text-align:center;cursor:pointer}
+.photoUploadTile svg{width:25px;height:25px}
+.photoUploadTile small{font-size:12px;color:#526174;overflow-wrap:anywhere}
+.photoUploadTile input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;padding:0}
+.photoUploadTile:focus-within{outline:3px solid #739de5;outline-offset:2px}
+.photoUploadHint{grid-column:1/-1;color:#526174;font-size:12px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.photoUploadTile{transition:transform .18s,box-shadow .18s}.photoUploadTile:hover{transform:scale(1.025);box-shadow:0 4px 14px #142b5015}}
+@media(max-width:380px){.photoUploadGrid{grid-template-columns:1fr}}
