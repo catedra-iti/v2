@@ -424,7 +424,7 @@ article.person{border-radius:21px;border-color:#e0e5ed;background:linear-gradien
 .person .staffEmail:hover{background:#edf3fa;text-decoration:none}
 main #search{border-radius:15px;background:#f8f9fb}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){article.person:hover{transform:translateY(-3px);box-shadow:0 10px 26px #142b5018}}
-dialog:has(.viewer)::backdrop{background:#06112cbb;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+dialog:has(.viewer)::backdrop{background:#06112c80;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
 #drawer::backdrop{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .drawerHead{position:relative;justify-content:center;padding:22px 46px 22px 12px}
 .drawerHead .brand{display:flex;gap:8px;font-size:19px;color:white;max-width:100%;margin:auto}
