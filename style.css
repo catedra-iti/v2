@@ -525,3 +525,5 @@ header:has(#primary) .utility{display:none}
 .adminPage .photoUploadGrid{background:#fafbfc}
 @media(max-width:1020px){.adminPage .admin{gap:14px}.adminPage .admin aside{padding:10px;gap:8px}.adminPage .admin main{padding:16px}}
 @media(max-width:480px){.adminPage .record{padding:10px}.adminPage .admin main{padding:12px}.adminPage .login{padding:22px}}
+
+.photoUploadGrid.singleUpload{grid-template-columns:minmax(0,1fr)}
