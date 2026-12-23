@@ -434,7 +434,7 @@ dialog:has(.viewer)::backdrop{background:#06112c80;backdrop-filter:blur(7px);-we
 @media(prefers-reduced-motion:reduce){article.person,button{transition:none}}
 
 /* University navigation and row-major gallery. */
-@media(max-width:1020px){header:has(#primary) .utility{display:none}}
+header:has(#primary) .utility{display:none}
 #primary .upscMenu{position:relative;margin:0;padding:0;border:0;background:transparent;color:inherit}
 #primary .upscMenu summary{cursor:pointer;padding:9px 0;color:inherit;white-space:nowrap}
 .upscLinks{position:absolute;right:0;top:100%;z-index:30;min-width:190px;background:#fff;color:#142b50;border:1px solid #e0e5ed;border-radius:15px;padding:8px;box-shadow:0 12px 30px #07133130}
@@ -460,3 +460,7 @@ dialog:has(.viewer)::backdrop{background:#06112c80;backdrop-filter:blur(7px);-we
 @media(max-width:1020px){
  #app:has(>footer)>header{top:0}
 }
+
+/* Single-row desktop header. */
+#app:has(>footer)>header:has(#primary){top:0}
+@media(min-width:1021px){header:has(#primary) .top{padding-block:14px}header.compact:has(#primary) .top{padding-block:8px}#primary .upscMenu summary{font-weight:600;font-size:14px}}
