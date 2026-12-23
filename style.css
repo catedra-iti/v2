@@ -464,3 +464,12 @@ header:has(#primary) .utility{display:none}
 /* Single-row desktop header. */
 #app:has(>footer)>header:has(#primary){top:0}
 @media(min-width:1021px){header:has(#primary) .top{padding-block:14px}header.compact:has(#primary) .top{padding-block:8px}#primary .upscMenu summary{font-weight:600;font-size:14px}}
+
+/* Match UPSC trigger to the original navigation links. */
+#primary .upscMenu>summary{background:transparent;color:white;border:0;box-shadow:none;border-radius:0;padding:9px 0}
+#primary .upscMenu>summary:hover,#primary .upscMenu>summary:focus-visible{background:transparent;color:white}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ button:not(:disabled),#primary>a,#primary .upscMenu>summary,#drawer nav a,.hero a,a.button,a.btn{transition:transform .18s ease,background-color .18s ease,box-shadow .18s ease}
+ button:not(:disabled):hover,#primary>a:hover,#primary .upscMenu>summary:hover,#drawer nav a:hover,.hero a:hover,a.button:hover,a.btn:hover{transform:scale(1.045)}
+ button:not(:disabled):active{transform:scale(.98)}
+}
