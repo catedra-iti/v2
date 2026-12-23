@@ -129,7 +129,7 @@ function editor(r){
  show(`<h2>${r?'Editare':'Adăugare'} · ${sections[k]}</h2><form id="edit">${names.map((f,i)=>{
  const multiple=repeat.includes(f),value=multiple?(v[f]||[]).join('\n'):v[f]??'',required=!i||['dateIso','content'].includes(f)
  const type={dateIso:'date',email:'email'}[f]||'text'
- return `<label>${labels[f]}${multiple?' · câte un element pe rând':''}${multiple||['text','content','bio','excerpt','subjects'].includes(f)?`<textarea name="${f}" ${required?'required':''}>${esc(value)}</textarea>`:`<input name="${f}" type="${type}" value="${esc(value)}" ${required?'required':''}>`}</label>${files[f]&&(f!=='url'||k==='videos')?`<label class="upload">Încarcă ${labels[f].toLowerCase()} · max. 50 MB<input type="file" data-field="${f}" accept="${files[f]}" ${multiple?'multiple':''}></label>`:''}`
+ return `<label>${labels[f]}${multiple?' · câte un element pe rând':''}${multiple||['text','content','bio','excerpt','subjects'].includes(f)?`<textarea name="${f}" ${required?'required':''}>${esc(value)}</textarea>`:`<input name="${f}" type="${type}" value="${esc(value)}" ${required?'required':''}>`}</label>${files[f]&&(f!=='url'||k==='videos')?`<label class="upload">Încarcă ${labels[f].toLowerCase()} · max. 50 MB<input type="file" data-field="${f}" accept="${files[f]}" ${multiple?'multiple':''}></label>${f==='photos'?`<label class="upload">Încarcă un folder cu fotografii<input type="file" data-field="photos" accept="image/jpeg,image/png,image/webp" webkitdirectory multiple></label>`:''}`:''}`
  }).join('')}<label>Ordine de afișare<input type="number" name="position" required value="${r?.position??Math.min(0,...list(k).map(x=>x.position))-1}"></label><p>Salvarea publică imediat modificările. Încarcă numai fișiere destinate publicului.</p><button>Salvează și publică</button></form>`)
  const form=$('#edit')
  const fonts=bindFonts(form,v,['text','content','bio','excerpt','subjects','researchTags','achievements','publications'])
@@ -142,7 +142,15 @@ function editor(r){
  result[f]=repeat.includes(f)?val.split('\n').map(x=>x.trim()).filter(Boolean):val
  if(files[f]&&[result[f]].flat().some(x=>x&&url(x)==='#'))throw Error('Folosește HTTPS sau o cale locală care începe cu ./')
  }
+ const uploads=[]
  for(const input of form.querySelectorAll('[type=file]'))for(const file of input.files){
+ const f=input.dataset.field
+ if(input.hasAttribute('webkitdirectory')&&!/\.(jpe?g|png|webp)$/i.test(file.name))continue
+ if(f==='photos'&&!/\.(jpe?g|png|webp)$/i.test(file.name))throw Error('Format foto neacceptat.')
+ if(file.size>52428800)throw Error('Fișierul depășește 50 MB.')
+ uploads.push({input,file})
+ }
+ for(const {input,file} of uploads){
  if(file.size>52428800)throw Error('Fișierul depășește 50 MB.')
  const f=input.dataset.field,ext=file.name.split('.').pop().toLowerCase()
  const path=crypto.randomUUID()+'.'+ext,bucket=db.storage.from('iti-public')
