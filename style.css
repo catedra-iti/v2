@@ -411,3 +411,24 @@ header.compact~#goTop{visibility:visible;opacity:1;transform:none}
 .explore summary:hover,.explore details[open] summary{background:#f1f6fd}
 .explore details>:not(summary){padding:4px 12px 16px;line-height:1.7}
 @media(max-width:850px){.deptIntro,.deptNotes{grid-template-columns:1fr;gap:0}.deptNotes{margin-bottom:8px}.writer .tools select{max-width:52%}.themes button{padding:8px 12px}}
+
+
+/* ITI modernization: preserve existing staff layout and institutional palette. */
+button{border-radius:14px;transition:background-color .18s,box-shadow .18s,transform .18s}
+button:hover{text-decoration:none}
+button:focus-visible,a:focus-visible{outline:3px solid #739de5;outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){button:active:not(:disabled){transform:scale(.98)}}
+article.person{border-radius:21px;border-color:#e0e5ed;background:linear-gradient(145deg,#f0f2f6 0,#e6eaf0 88px,#fff 88px);box-shadow:0 3px 14px #142b5010;transition:box-shadow .22s,transform .22s}
+.person .portraitFrame,.person .portrait img{border-radius:17px;box-shadow:0 5px 16px #142b5020}
+.person .staffEmail{border-radius:12px;padding:5px 8px;overflow-wrap:anywhere}
+.person .staffEmail:hover{background:#edf3fa;text-decoration:none}
+main #search{border-radius:15px;background:#f8f9fb}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){article.person:hover{transform:translateY(-3px);box-shadow:0 10px 26px #142b5018}}
+dialog:has(.viewer)::backdrop{background:#06112cbb;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#drawer::backdrop{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.drawerHead{position:relative;justify-content:center;padding:22px 46px 22px 12px}
+.drawerHead .brand{display:flex;gap:8px;font-size:19px;color:white;max-width:100%;margin:auto}
+.drawerHead .brand img{width:60px;height:auto;flex:none}
+.drawerHead .brand small{font-size:10px;line-height:1.35}
+.drawerHead button{position:absolute;right:6px;top:8px;width:34px;height:34px;font-size:24px;border-radius:50%}
+@media(prefers-reduced-motion:reduce){article.person,button{transition:none}}
