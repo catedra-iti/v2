@@ -237,6 +237,13 @@ function render(){
    if(route===active)link.setAttribute('aria-current','page')
    else link.removeAttribute('aria-current')
  }
+ const primary=$('#primary')
+ if(!primary.querySelector('.upscMenu')){
+   const menu=document.createElement('details')
+   menu.className='upscMenu'
+   menu.innerHTML='<summary>UPSC</summary><div class="upscLinks">'+$('.utility .wrap').innerHTML+'</div>'
+   primary.append(menu)
+ }
  $('#primary').classList.remove('open')
  $('#toggle').setAttribute('aria-expanded','false')
  revealSections(signal)
@@ -346,7 +353,8 @@ function setupHeader(){
  window.addEventListener('scroll',sync,{passive:true})
  toggle.onclick=()=>{
    drawer.querySelector('nav').innerHTML=$('#primary').innerHTML
-   drawer.querySelector('.drawerUtils').innerHTML=$('.utility .wrap').innerHTML
+   drawer.querySelector('.upscMenu')?.remove()
+   drawer.querySelector('.drawerUtils').innerHTML='<h3>UPSC</h3>'+$('.utility .wrap').innerHTML
    toggle.setAttribute('aria-expanded','true')
    drawer.showModal()
    drawer.scrollTop=0
