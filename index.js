@@ -339,7 +339,7 @@ function setupHeader(){
  const top=$('header'),toggle=$('#toggle'),drawer=document.createElement('dialog')
  drawer.id='drawer'
  drawer.setAttribute('aria-label','Meniul principal')
- drawer.innerHTML='<div class="drawerHead"><img src="iti.svg" alt="ITI"><strong>Meniu</strong><button aria-label="Închide meniul" autofocus>×</button></div><nav aria-label="Navigare mobilă"></nav><div class="drawerUtils"></div>'
+ drawer.innerHTML='<div class="drawerHead"><a class="brand" href="./"><img src="iti.svg" alt=""><span>ITI<small>Catedra Informatică<br>și Tehnologii Informaționale</small></span></a><button aria-label="Închide meniul" autofocus>×</button></div><nav aria-label="Navigare mobilă"></nav><div class="drawerUtils"></div>'
  app.append(drawer)
  const sync=()=>{if(scrollY>110)top.classList.add('compact');else if(scrollY<25)top.classList.remove('compact')}
  sync()
