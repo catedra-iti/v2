@@ -129,9 +129,10 @@ function editor(r){
  show(`<h2>${r?'Editare':'Adăugare'} · ${sections[k]}</h2><form id="edit">${names.map((f,i)=>{
  const multiple=repeat.includes(f),value=multiple?(v[f]||[]).join('\n'):v[f]??'',required=!i||['dateIso','content'].includes(f)
  const type={dateIso:'date',email:'email'}[f]||'text'
- return `<label>${labels[f]}${multiple?' · câte un element pe rând':''}${multiple||['text','content','bio','excerpt','subjects'].includes(f)?`<textarea name="${f}" ${required?'required':''}>${esc(value)}</textarea>`:`<input name="${f}" type="${type}" value="${esc(value)}" ${required?'required':''}>`}</label>${files[f]&&(f!=='url'||k==='videos')?`<label class="upload">Încarcă ${labels[f].toLowerCase()} · max. 50 MB<input type="file" data-field="${f}" accept="${files[f]}" ${multiple?'multiple':''}></label>`:''}`
+ return `<label>${labels[f]}${multiple?' · câte un element pe rând':''}${multiple||['text','content','bio','excerpt','subjects'].includes(f)?`<textarea name="${f}" ${required?'required':''}>${esc(value)}</textarea>`:`<input name="${f}" type="${type}" value="${esc(value)}" ${required?'required':''}>`}</label>${files[f]&&(f!=='url'||k==='videos')?((f==='photos'||(k==='media'&&!r&&f==='photo'))?`<div class="photoUploadGrid"><label class="photoUploadTile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="6" width="15" height="15" rx="3"/><path d="m4 17 5-5 8 7M7 3h11a3 3 0 0 1 3 3v10"/><circle cx="13" cy="10" r="1.5"/></svg><strong>Adaugă fotografii</strong><small data-upload-count>Niciun fișier selectat</small><input aria-label="Adaugă fotografii" type="file" data-field="${f}" accept="${files[f]}" multiple></label><label class="photoUploadTile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6h7l2 2h9v12H3zM12 17v-6m-3 3 3-3 3 3"/></svg><strong>Adaugă folder</strong><small data-upload-count>Niciun folder selectat</small><input aria-label="Adaugă folder" type="file" data-field="${f}" accept="image/jpeg,image/png,image/webp" webkitdirectory multiple></label><small class="photoUploadHint">JPG, PNG, WebP · maximum 50 MB per fotografie</small></div>`:`<div class="photoUploadGrid singleUpload"><label class="photoUploadTile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">${f==='url'?'<rect x="3" y="5" width="13" height="14" rx="3"/><path d="m16 10 5-3v10l-5-3"/>':f==='photo'?'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="15" cy="8" r="2"/><path d="m3 17 6-6 12 10"/>':'<path d="M6 3h8l4 4v14H6zM14 3v5h4M12 17v-6m-3 3 3-3 3 3"/>'}</svg><strong>${f==='photo'?'Adaugă imagine':f==='url'?'Adaugă video':'Adaugă document'}</strong><small data-upload-count>Niciun fișier selectat</small><input aria-label="Încarcă ${labels[f].toLowerCase()}" type="file" data-field="${f}" accept="${files[f]}" ${multiple?'multiple':''}></label><small class="photoUploadHint">${f==='photo'?'JPG, PNG, WebP':f==='url'?'MP4':'PDF, DOC, DOCX'} · maximum 50 MB per fișier</small></div>`):''}`
  }).join('')}<label>Ordine de afișare<input type="number" name="position" required value="${r?.position??Math.min(0,...list(k).map(x=>x.position))-1}"></label><p>Salvarea publică imediat modificările. Încarcă numai fișiere destinate publicului.</p><button>Salvează și publică</button></form>`)
  const form=$('#edit')
+ for(const input of form.querySelectorAll('.photoUploadTile input'))input.addEventListener('change',()=>{input.parentElement.querySelector('[data-upload-count]').textContent=input.files.length?input.files.length+' fișiere selectate':'Niciun fișier selectat'})
  const fonts=bindFonts(form,v,['text','content','bio','excerpt','subjects','researchTags','achievements','publications'])
  const crop=k==='people'?bindPortrait(form,v):null
  form.onsubmit=e=>{e.preventDefault();run(e.submitter,async()=>{
@@ -142,18 +143,33 @@ function editor(r){
  result[f]=repeat.includes(f)?val.split('\n').map(x=>x.trim()).filter(Boolean):val
  if(files[f]&&[result[f]].flat().some(x=>x&&url(x)==='#'))throw Error('Folosește HTTPS sau o cale locală care începe cu ./')
  }
+ const uploads=[],galleryUrls=[]
  for(const input of form.querySelectorAll('[type=file]'))for(const file of input.files){
+ const f=input.dataset.field
+ if(input.hasAttribute('webkitdirectory')&&!/\.(jpe?g|png|webp)$/i.test(file.name))continue
+ if((f==='photos'||f==='photo')&&!/\.(jpe?g|png|webp)$/i.test(file.name))throw Error('Format foto neacceptat.')
+ if(file.size>52428800)throw Error('Fișierul depășește 50 MB.')
+ uploads.push({input,file})
+ }
+ for(const {input,file} of uploads){
  if(file.size>52428800)throw Error('Fișierul depășește 50 MB.')
  const f=input.dataset.field,ext=file.name.split('.').pop().toLowerCase()
  const path=crypto.randomUUID()+'.'+ext,bucket=db.storage.from('iti-public')
  await check(bucket.upload(path,file))
  const u=bucket.getPublicUrl(path).data.publicUrl
- if(f==='photos')result.photos.push(u);else result[f]=u
+ if(k==='media'&&!r&&f==='photo')galleryUrls.push(u)
+ else if(f==='photos')result.photos.push(u);else result[f]=u
  }
+ if(galleryUrls.length)result.photo=galleryUrls[0]
  if(k==='news')result.displayDate=new Date(result.dateIso+'T12:00:00').toLocaleDateString('ro-RO',{day:'numeric',month:'long',year:'numeric'})
  if(['plans','media','awards','videos'].includes(k)&&!result.file&&!result.photo&&!result.url)throw Error('Adaugă fișierul sau adresa web.')
  const patch={values:result,position:Number(form.elements.position.value)}
  const q=db.from('iti_content')
+ if(k==='media'&&!r&&galleryUrls.length>1){
+ const entries=galleryUrls.map((photo,i)=>({id:crypto.randomUUID(),kind:k,position:patch.position-galleryUrls.length+1+i,values:{...result,photo}}))
+ await check(q.insert(entries))
+ modal.close();await refresh();toast(galleryUrls.length+' fotografii au fost publicate.');return
+ }
  const saved=await check((r?q.update(patch).eq('id',r.id).eq('updated_at',r.updated_at):q.insert({...patch,id:crypto.randomUUID(),kind:k})).select().maybeSingle())
  if(!saved)throw Error('Înregistrarea a fost modificată sau accesul a fost revocat. Reîncarcă pagina.')
  modal.close();await refresh();toast('Modificările au fost publicate.')
@@ -195,7 +211,7 @@ function bindFonts(form,record,keys){
    box.innerHTML='<div class="tools" role="group" aria-label="Formatare · '+esc(name)+'"></div><div class="draft"></div>'
    label.after(box)
    const bar=box.firstElementChild
-   const q=new Quill(box.lastElementChild,{theme:null,formats:['font','size','bold','italic','underline','align'],modules:{toolbar:false,history:{userOnly:true}}})
+   const q=new Quill(box.lastElementChild,{theme:null,formats:['font','size','bold','italic','underline','align','strike','color','background'],modules:{toolbar:false,history:{userOnly:true}}})
    q.root.setAttribute('aria-label',name)
    q.root.setAttribute('aria-multiline','true')
    q.root.setAttribute('role','textbox')
@@ -233,7 +249,7 @@ function bindFonts(form,record,keys){
      if(type==='clear'){
        const r=q.getSelection()
        if(r.length)q.removeFormat(r.index,r.length,'user')
-       else for(const k of ['bold','italic','underline','font','size','align'])q.format(k,false,'user')
+       else for(const k of ['bold','italic','underline','font','size','align','strike','color','background'])q.format(k,false,'user')
      }else q.format(type,value,'user')
      range=q.getSelection()
      refresh()
@@ -249,6 +265,10 @@ function bindFonts(form,record,keys){
    button('bold','<b>B</b>','Îngroșat (Ctrl+B)')
    button('italic','<i>I</i>','Înclinat (Ctrl+I)')
    button('underline','<u>U</u>','Subliniat (Ctrl+U)')
+   button('strike','<s>S</s>','Text tăiat')
+   const palette=[['','Implicit'],['#142b50','Albastru ITI'],['#000000','Negru'],['#b91c1c','Roșu'],['#166534','Verde'],['#1d4ed8','Albastru'],['#fef08a','Galben']]
+   pick('color','Culoare text',palette)
+   pick('background','Evidențiere',palette)
    for(const [val,title,x] of [[false,'La stânga',2],['center','Centrat',5],['right','La dreapta',8],['justify','Justificat',2]]){
      const w=val==='justify'?20:14
      button('align','<svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="2" d="M2 4h20M'+x+' 9h'+w+'M2 14h20M'+x+' 19h'+w+'"/></svg>',title,val)

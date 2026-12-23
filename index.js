@@ -72,7 +72,7 @@ const content=(v,style="")=>`<p class="text"${style}>${esc(v)}</p>`,link=(v,t)=>
 const block=(k,f)=>list(k).map(({values:v,id})=>f(v,encodeURIComponent(id))).join('')
 const title=t=>`<h2>${esc(t)}</h2>`
 const grid=(k,f)=>`<div class="grid">${block(k,f)}</div>`
-const news=(v,id)=>`<article>${pic(v.photo)}<time>${esc(v.displayDate||v.dateIso)}</time><h3>${a('noutati&article='+id,v.title)}</h3>${(richText(v,'excerpt')||content(v.excerpt,fontStyle(v,'excerpt')))}</article>`
+const news=(v,id)=>`<article class="newsCard">${pic(v.photo)}<time>${esc(v.displayDate||v.dateIso)}</time><h3><a class="newsCardLink" href="?view=noutati&article=${id}">${esc(v.title)}</a></h3>${(richText(v,'excerpt')||content(v.excerpt,fontStyle(v,'excerpt')))}</article>`
 function olympiad(v){
  const formatted=richText(v,'text')
  if(formatted)return '<article><time>'+esc(v.date)+'</time><h3>'+esc(v.title)+'</h3>'+formatted+'</article>'
@@ -213,7 +213,7 @@ function render(){
  const main=$('main')
  const parent=page==='profesor'?'profesori':page==='noutati'&&query.has('article')?'noutati':'home'
  const backLink='<button type="button" class="goBack"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Înapoi</button>'
- main.innerHTML=`${offline?'<p>Versiune locală. Conexiunea cu Supabase nu este disponibilă.</p>':''}${page==='home'?(history.state?.itiPrevious?'<div class="trail">'+backLink+'</div>':''):`<div class="trail">${backLink}<span>${a('home','Prima pagină')} » ${esc(nav[page]||'Profil academic')}</span></div>${page==='profesor'?'':titleForPage(page)}`}${body(s)}`
+ main.innerHTML=`${offline?'<p>Versiune locală. Conexiunea cu Supabase nu este disponibilă.</p>':''}${page==='home'?' ':`<div class="trail">${backLink}<span>${a('home','Prima pagină')} » ${esc(nav[page]||'Profil academic')}</span></div>${page==='profesor'?'':titleForPage(page)}`}${body(s)}`
  if($('.goBack'))$('.goBack').onclick=()=>{
    if(history.state?.itiPrevious)history.back()
    else{
@@ -236,6 +236,13 @@ function render(){
    const route=new URL(link.href).searchParams.get('view')||'home'
    if(route===active)link.setAttribute('aria-current','page')
    else link.removeAttribute('aria-current')
+ }
+ const primary=$('#primary')
+ if(!primary.querySelector('.upscMenu')){
+   const menu=document.createElement('details')
+   menu.className='upscMenu'
+   menu.innerHTML='<summary>UPSC</summary><div class="upscLinks">'+$('.utility .wrap').innerHTML+'</div>'
+   primary.append(menu)
  }
  $('#primary').classList.remove('open')
  $('#toggle').setAttribute('aria-expanded','false')
@@ -339,14 +346,15 @@ function setupHeader(){
  const top=$('header'),toggle=$('#toggle'),drawer=document.createElement('dialog')
  drawer.id='drawer'
  drawer.setAttribute('aria-label','Meniul principal')
- drawer.innerHTML='<div class="drawerHead"><img src="iti.svg" alt="ITI"><strong>Meniu</strong><button aria-label="Închide meniul" autofocus>×</button></div><nav aria-label="Navigare mobilă"></nav><div class="drawerUtils"></div>'
+ drawer.innerHTML='<div class="drawerHead"><a class="brand" href="./"><img src="iti.svg" alt=""><span>ITI<small>Catedra Informatică<br>și Tehnologii Informaționale</small></span></a><button aria-label="Închide meniul" autofocus>×</button></div><nav aria-label="Navigare mobilă"></nav><div class="drawerUtils"></div>'
  app.append(drawer)
  const sync=()=>{if(scrollY>110)top.classList.add('compact');else if(scrollY<25)top.classList.remove('compact')}
  sync()
  window.addEventListener('scroll',sync,{passive:true})
  toggle.onclick=()=>{
    drawer.querySelector('nav').innerHTML=$('#primary').innerHTML
-   drawer.querySelector('.drawerUtils').innerHTML=$('.utility .wrap').innerHTML
+   drawer.querySelector('.upscMenu')?.remove()
+   drawer.querySelector('.drawerUtils').innerHTML='<h3>UPSC</h3>'+$('.utility .wrap').innerHTML
    toggle.setAttribute('aria-expanded','true')
    drawer.showModal()
    drawer.scrollTop=0

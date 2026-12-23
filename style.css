@@ -411,3 +411,119 @@ header.compact~#goTop{visibility:visible;opacity:1;transform:none}
 .explore summary:hover,.explore details[open] summary{background:#f1f6fd}
 .explore details>:not(summary){padding:4px 12px 16px;line-height:1.7}
 @media(max-width:850px){.deptIntro,.deptNotes{grid-template-columns:1fr;gap:0}.deptNotes{margin-bottom:8px}.writer .tools select{max-width:52%}.themes button{padding:8px 12px}}
+
+
+/* ITI modernization: preserve existing staff layout and institutional palette. */
+button{border-radius:14px;transition:background-color .18s,box-shadow .18s,transform .18s}
+button:hover{text-decoration:none}
+button:focus-visible,a:focus-visible{outline:3px solid #739de5;outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){button:active:not(:disabled){transform:scale(.98)}}
+article.person{border-radius:21px;border-color:#e0e5ed;background:linear-gradient(145deg,#f0f2f6 0,#e6eaf0 88px,#fff 88px);box-shadow:0 3px 14px #142b5010;transition:box-shadow .22s,transform .22s}
+.person .portraitFrame,.person .portrait img{border-radius:17px;box-shadow:0 5px 16px #142b5020}
+.person .staffEmail{border-radius:12px;padding:5px 8px;overflow-wrap:anywhere}
+.person .staffEmail:hover{background:#edf3fa;text-decoration:none}
+main #search{border-radius:15px;background:#f8f9fb}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){article.person:hover{transform:translateY(-3px);box-shadow:0 10px 26px #142b5018}}
+dialog:has(.viewer)::backdrop{background:#06112c80;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+#drawer::backdrop{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.drawerHead{position:relative;justify-content:center;padding:22px 46px 22px 12px}
+.drawerHead .brand{display:flex;gap:8px;font-size:19px;color:white;max-width:100%;margin:auto}
+.drawerHead .brand img{width:60px;height:auto;flex:none}
+.drawerHead .brand small{font-size:10px;line-height:1.35}
+.drawerHead button{position:absolute;right:6px;top:8px;width:34px;height:34px;font-size:24px;border-radius:50%}
+@media(prefers-reduced-motion:reduce){article.person,button{transition:none}}
+
+/* University navigation and row-major gallery. */
+header:has(#primary) .utility{display:none}
+#primary .upscMenu{position:relative;margin:0;padding:0;border:0;background:transparent;color:inherit}
+#primary .upscMenu summary{cursor:pointer;padding:9px 0;color:inherit;white-space:nowrap}
+.upscLinks{position:absolute;right:0;top:100%;z-index:30;min-width:190px;background:#fff;color:#142b50;border:1px solid #e0e5ed;border-radius:15px;padding:8px;box-shadow:0 12px 30px #07133130}
+#primary .upscLinks a{display:block;padding:10px 12px;border:0;border-radius:9px;color:#142b50}
+#primary .upscLinks a:hover{background:#edf3fa}
+#primary .upscLinks a:after{display:none}
+.drawerUtils h3{flex-basis:100%;margin:12px 0 0}
+.photos{columns:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+.photos article{margin:0;min-width:0}
+.photos article[hidden]{display:none}
+@media(min-width:1550px){.photos{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:940px){.photos{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+@media(max-width:480px){.photos{grid-template-columns:1fr}}
+
+/* Desktop: retain the original two-tier header and compact scroll behavior. */
+@media(min-width:1021px){
+ #primary{gap:clamp(9px,1.15vw,20px)}
+ #primary .upscMenu summary{list-style:none;display:flex;align-items:center;gap:5px}
+ #primary .upscMenu summary::-webkit-details-marker{display:none}
+ #primary .upscMenu summary::after{content:'▾';font-size:12px}
+ #primary .upscMenu[open] summary::after{content:'▴'}
+}
+@media(max-width:1020px){
+ #app:has(>footer)>header{top:0}
+}
+
+/* Single-row desktop header. */
+#app:has(>footer)>header:has(#primary){top:0}
+@media(min-width:1021px){header:has(#primary) .top{padding-block:14px}header.compact:has(#primary) .top{padding-block:8px}#primary .upscMenu summary{font-weight:600;font-size:14px}}
+
+/* Match UPSC trigger to the original navigation links. */
+#primary .upscMenu>summary{background:transparent;color:white;border:0;box-shadow:none;border-radius:0;padding:9px 0}
+#primary .upscMenu>summary:hover,#primary .upscMenu>summary:focus-visible{background:transparent;color:white}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ button:not(:disabled),#primary>a,#primary .upscMenu>summary,#drawer nav a,.hero a,a.button,a.btn{transition:transform .18s ease,background-color .18s ease,box-shadow .18s ease}
+ button:not(:disabled):hover,#primary>a:hover,#primary .upscMenu>summary:hover,#drawer nav a:hover,.hero a:hover,a.button:hover,a.btn:hover{transform:scale(1.045)}
+ button:not(:disabled):active{transform:scale(.98)}
+}
+
+/* Extend the same hover treatment to department call-to-action links. */
+.deptLinks a{border-radius:14px}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .deptLinks a{transition:transform .18s ease,background-color .18s ease,box-shadow .18s ease}
+ .deptLinks a:hover{transform:scale(1.045)}
+ .deptLinks a:active{transform:scale(.98)}
+}
+
+/* Full event card hit area and scroll-to-top hover. */
+.newsCard{position:relative;cursor:pointer}
+.newsCard .newsCardLink{position:static}
+.newsCard .newsCardLink::after{content:'';position:absolute;inset:0;z-index:1;border-radius:inherit}
+.newsCard:focus-within{outline:3px solid #739de5;outline-offset:3px}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ header.compact~#goTop:hover{transform:scale(1.09)}
+ header.compact~#goTop:active{transform:scale(.98)}
+}
+
+.photoUploadGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px;border:1px solid #e1e5eb;border-radius:16px;background:#fafbfc;margin:12px 0}
+.photoUploadTile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:110px;padding:15px;margin:0;border:1px solid #e0e4eb;border-radius:13px;background:white;color:var(--blue);text-align:center;cursor:pointer}
+.photoUploadTile svg{width:25px;height:25px}
+.photoUploadTile small{font-size:12px;color:#526174;overflow-wrap:anywhere}
+.photoUploadTile input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;padding:0}
+.photoUploadTile:focus-within{outline:3px solid #739de5;outline-offset:2px}
+.photoUploadHint{grid-column:1/-1;color:#526174;font-size:12px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.photoUploadTile{transition:transform .18s,box-shadow .18s}.photoUploadTile:hover{transform:scale(1.025);box-shadow:0 4px 14px #142b5015}}
+@media(max-width:380px){.photoUploadGrid{grid-template-columns:1fr}}
+
+/* Unified administration theme, isolated from public pages. */
+.adminPage{background:#f5f7fa;color:#142b50}
+.adminPage .admin{gap:24px;align-items:start}
+.adminPage .admin aside,.adminPage .admin main,.adminPage .login{background:white;border:1px solid #e1e5eb;border-radius:18px;padding:22px;box-shadow:0 4px 20px #142b5008;min-width:0}
+.adminPage .admin aside button{border-radius:11px;margin:3px 0;text-align:left}
+.adminPage .admin h2{background:transparent;text-align:left;padding:8px 0}
+.adminPage .record{border:1px solid #e1e5eb;border-radius:14px;background:white;padding:14px;margin:10px 0;box-shadow:0 2px 8px #142b5008}
+.adminPage .record img{border-radius:10px}
+.adminPage .metrics{gap:12px}
+.adminPage .metrics button{flex:1 1 130px;min-height:100px;background:#f8fafc;color:#142b50;border:1px solid #e1e5eb;border-radius:14px}
+.adminPage :is(input:not([type=file]):not([type=checkbox]):not([type=range]):not([type=radio]),textarea,select){border:1px solid #dce2eb;border-radius:12px;background:#fff;color:#142b50;padding:11px}
+.adminPage :is(input,textarea,select):focus-visible{outline:2px solid #739de5;outline-offset:2px}
+.adminPage dialog{border:1px solid #e1e5eb;border-radius:20px;box-shadow:0 18px 65px #142b5030}
+.adminPage dialog::backdrop{background:#142b5066;backdrop-filter:blur(5px)}
+.adminPage .upload{border:1px solid #e1e5eb;border-radius:14px;background:#f8fafc;padding:14px}
+.adminPage .writer{border-radius:14px;border-color:#e1e5eb}
+.adminPage .writer .tools{background:#f8fafc;border-color:#e1e5eb;padding:9px}
+.adminPage .writer .tools :is(button,select){border-radius:8px;padding:4px 7px}
+.adminPage button.outline{background:#f5f7fa;color:#142b50;border:1px solid #dce2eb}
+.adminPage button.danger{background:#fff1f2;color:#a51d35;border:1px solid #f3cbd1}
+.adminPage .photoUploadGrid{background:#fafbfc}
+@media(max-width:1020px){.adminPage .admin{gap:14px}.adminPage .admin aside{padding:10px;gap:8px}.adminPage .admin main{padding:16px}}
+@media(max-width:480px){.adminPage .record{padding:10px}.adminPage .admin main{padding:12px}.adminPage .login{padding:22px}}
+
+.photoUploadGrid.singleUpload{grid-template-columns:minmax(0,1fr)}
