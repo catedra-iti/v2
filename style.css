@@ -481,3 +481,13 @@ header:has(#primary) .utility{display:none}
  .deptLinks a:hover{transform:scale(1.045)}
  .deptLinks a:active{transform:scale(.98)}
 }
+
+/* Full event card hit area and scroll-to-top hover. */
+.newsCard{position:relative;cursor:pointer}
+.newsCard .newsCardLink{position:static}
+.newsCard .newsCardLink::after{content:'';position:absolute;inset:0;z-index:1;border-radius:inherit}
+.newsCard:focus-within{outline:3px solid #739de5;outline-offset:3px}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ header.compact~#goTop:hover{transform:scale(1.09)}
+ header.compact~#goTop:active{transform:scale(.98)}
+}
