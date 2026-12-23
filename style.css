@@ -434,7 +434,7 @@ dialog:has(.viewer)::backdrop{background:#06112c80;backdrop-filter:blur(7px);-we
 @media(prefers-reduced-motion:reduce){article.person,button{transition:none}}
 
 /* University navigation and row-major gallery. */
-header:has(#primary) .utility{display:none}
+@media(max-width:1020px){header:has(#primary) .utility{display:none}}
 #primary .upscMenu{position:relative;margin:0;padding:0;border:0;background:transparent;color:inherit}
 #primary .upscMenu summary{cursor:pointer;padding:9px 0;color:inherit;white-space:nowrap}
 .upscLinks{position:absolute;right:0;top:100%;z-index:30;min-width:190px;background:#fff;color:#142b50;border:1px solid #e0e5ed;border-radius:15px;padding:8px;box-shadow:0 12px 30px #07133130}
@@ -448,3 +448,15 @@ header:has(#primary) .utility{display:none}
 @media(min-width:1550px){.photos{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:940px){.photos{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 @media(max-width:480px){.photos{grid-template-columns:1fr}}
+
+/* Desktop: retain the original two-tier header and compact scroll behavior. */
+@media(min-width:1021px){
+ #primary{gap:clamp(9px,1.15vw,20px)}
+ #primary .upscMenu summary{list-style:none;display:flex;align-items:center;gap:5px}
+ #primary .upscMenu summary::-webkit-details-marker{display:none}
+ #primary .upscMenu summary::after{content:'▾';font-size:12px}
+ #primary .upscMenu[open] summary::after{content:'▴'}
+}
+@media(max-width:1020px){
+ #app:has(>footer)>header{top:0}
+}
