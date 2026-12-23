@@ -72,7 +72,7 @@ const content=(v,style="")=>`<p class="text"${style}>${esc(v)}</p>`,link=(v,t)=>
 const block=(k,f)=>list(k).map(({values:v,id})=>f(v,encodeURIComponent(id))).join('')
 const title=t=>`<h2>${esc(t)}</h2>`
 const grid=(k,f)=>`<div class="grid">${block(k,f)}</div>`
-const news=(v,id)=>`<article>${pic(v.photo)}<time>${esc(v.displayDate||v.dateIso)}</time><h3>${a('noutati&article='+id,v.title)}</h3>${(richText(v,'excerpt')||content(v.excerpt,fontStyle(v,'excerpt')))}</article>`
+const news=(v,id)=>`<article class="newsCard">${pic(v.photo)}<time>${esc(v.displayDate||v.dateIso)}</time><h3><a class="newsCardLink" href="?view=noutati&article=${id}">${esc(v.title)}</a></h3>${(richText(v,'excerpt')||content(v.excerpt,fontStyle(v,'excerpt')))}</article>`
 function olympiad(v){
  const formatted=richText(v,'text')
  if(formatted)return '<article><time>'+esc(v.date)+'</time><h3>'+esc(v.title)+'</h3>'+formatted+'</article>'
@@ -213,7 +213,7 @@ function render(){
  const main=$('main')
  const parent=page==='profesor'?'profesori':page==='noutati'&&query.has('article')?'noutati':'home'
  const backLink='<button type="button" class="goBack"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Înapoi</button>'
- main.innerHTML=`${offline?'<p>Versiune locală. Conexiunea cu Supabase nu este disponibilă.</p>':''}${page==='home'?(history.state?.itiPrevious?'<div class="trail">'+backLink+'</div>':''):`<div class="trail">${backLink}<span>${a('home','Prima pagină')} » ${esc(nav[page]||'Profil academic')}</span></div>${page==='profesor'?'':titleForPage(page)}`}${body(s)}`
+ main.innerHTML=`${offline?'<p>Versiune locală. Conexiunea cu Supabase nu este disponibilă.</p>':''}${page==='home'?' ':`<div class="trail">${backLink}<span>${a('home','Prima pagină')} » ${esc(nav[page]||'Profil academic')}</span></div>${page==='profesor'?'':titleForPage(page)}`}${body(s)}`
  if($('.goBack'))$('.goBack').onclick=()=>{
    if(history.state?.itiPrevious)history.back()
    else{
