@@ -203,7 +203,7 @@ function bindFonts(form,record,keys){
    box.innerHTML='<div class="tools" role="group" aria-label="Formatare · '+esc(name)+'"></div><div class="draft"></div>'
    label.after(box)
    const bar=box.firstElementChild
-   const q=new Quill(box.lastElementChild,{theme:null,formats:['font','size','bold','italic','underline','align'],modules:{toolbar:false,history:{userOnly:true}}})
+   const q=new Quill(box.lastElementChild,{theme:null,formats:['font','size','bold','italic','underline','align','strike','color','background'],modules:{toolbar:false,history:{userOnly:true}}})
    q.root.setAttribute('aria-label',name)
    q.root.setAttribute('aria-multiline','true')
    q.root.setAttribute('role','textbox')
@@ -241,7 +241,7 @@ function bindFonts(form,record,keys){
      if(type==='clear'){
        const r=q.getSelection()
        if(r.length)q.removeFormat(r.index,r.length,'user')
-       else for(const k of ['bold','italic','underline','font','size','align'])q.format(k,false,'user')
+       else for(const k of ['bold','italic','underline','font','size','align','strike','color','background'])q.format(k,false,'user')
      }else q.format(type,value,'user')
      range=q.getSelection()
      refresh()
@@ -257,6 +257,10 @@ function bindFonts(form,record,keys){
    button('bold','<b>B</b>','Îngroșat (Ctrl+B)')
    button('italic','<i>I</i>','Înclinat (Ctrl+I)')
    button('underline','<u>U</u>','Subliniat (Ctrl+U)')
+   button('strike','<s>S</s>','Text tăiat')
+   const palette=[['','Implicit'],['#142b50','Albastru ITI'],['#000000','Negru'],['#b91c1c','Roșu'],['#166534','Verde'],['#1d4ed8','Albastru'],['#fef08a','Galben']]
+   pick('color','Culoare text',palette)
+   pick('background','Evidențiere',palette)
    for(const [val,title,x] of [[false,'La stânga',2],['center','Centrat',5],['right','La dreapta',8],['justify','Justificat',2]]){
      const w=val==='justify'?20:14
      button('align','<svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="2" d="M2 4h20M'+x+' 9h'+w+'M2 14h20M'+x+' 19h'+w+'"/></svg>',title,val)
