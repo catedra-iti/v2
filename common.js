@@ -55,6 +55,9 @@ function cleanOps(ops){
    for(const k of ['bold','italic','underline','strike'])if(a?.[k]===true)attributes[k]=true
    for(const k of ['color','background'])if(typeof a?.[k]==='string'&&/^#[0-9a-f]{6}$/i.test(a[k]))attributes[k]=a[k]
    if(['center','right','justify'].includes(a?.align))attributes.align=a.align
+   if([1,2,3].includes(a?.header))attributes.header=a.header
+   if(['ordered','bullet'].includes(a?.list))attributes.list=a.list
+   if(typeof a?.link==='string'&&/^https:\/\//i.test(a.link)&&url(a.link)!=='#')attributes.link=a.link
    return {insert,attributes}
  })
 }
@@ -64,13 +67,20 @@ function richText(v,key){
  const ops=cleanOps(data)
  const plain=ops.map(o=>o.insert).join('').trim()
  if(Array.isArray(v[key])?plain.split('\n').map(x=>x.trim()).filter(Boolean).join('\n')!==v[key].join('\n'):plain!==String(v[key]??'').trim())return ''
- let html='',line=''
+ let html='',line='',list=''
+ const closeList=()=>{if(list){html+='</'+list+'>';list=''}}
  for(const {insert,attributes:a} of ops){
    const style=[a.font&&'font-family:'+a.font,a.size&&'font-size:'+a.size,a.bold&&'font-weight:700',a.italic&&'font-style:italic',(a.underline||a.strike)&&'text-decoration:'+([a.underline?'underline':'',a.strike?'line-through':''].filter(Boolean).join(' ')),a.color&&'color:'+a.color,a.background&&'background-color:'+a.background].filter(Boolean).join(';')
    insert.split('\n').forEach((part,i)=>{
-     if(i){html+='<div style="text-align:'+(a.align||'left')+'">'+(line||'<br>')+'</div>';line=''}
-     if(part)line+=style?'<span style="'+style+'">'+esc(part)+'</span>':esc(part)
+     if(i){
+       const tag=a.list==='ordered'?'ol':a.list==='bullet'?'ul':'';
+       if(tag!==list){closeList();if(tag){html+='<'+tag+'>';list=tag}}
+       const block=tag?'li':a.header?'h'+a.header:'div';
+       html+='<'+block+' style="text-align:'+(a.align||'left')+'">'+(line||'<br>')+'</'+block+'>';line=''
+     }
+     if(part){const span=style?'<span style="'+style+'">'+esc(part)+'</span>':esc(part);line+=a.link?'<a href="'+esc(a.link)+'" rel="noopener noreferrer">'+span+'</a>':span}
    })
  }
+ closeList()
  return html||line?'<div class="formatted"'+fontStyle(v,key)+'>'+html+line+'</div>':''
 }
