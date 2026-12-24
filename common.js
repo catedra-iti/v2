@@ -58,6 +58,7 @@ function cleanOps(ops){
    if([1,2,3].includes(a?.header))attributes.header=a.header
    if(['ordered','bullet'].includes(a?.list))attributes.list=a.list
    if(typeof a?.link==='string'&&/^https:\/\//i.test(a.link)&&url(a.link)!=='#')attributes.link=a.link
+   if(typeof a?.table==='string'&&/^[a-zA-Z0-9_-]{1,64}$/.test(a.table))attributes.table=a.table
    return {insert,attributes}
  })
 }
@@ -67,12 +68,21 @@ function richText(v,key){
  const ops=cleanOps(data)
  const plain=ops.map(o=>o.insert).join('').trim()
  if(Array.isArray(v[key])?plain.split('\n').map(x=>x.trim()).filter(Boolean).join('\n')!==v[key].join('\n'):plain!==String(v[key]??'').trim())return ''
- let html='',line='',list=''
+ let html='',line='',list='',tableRow=''
+ const closeTable=()=>{if(tableRow){html+='</tr></tbody></table></div>';tableRow=''}}
  const closeList=()=>{if(list){html+='</'+list+'>';list=''}}
  for(const {insert,attributes:a} of ops){
    const style=[a.font&&'font-family:'+a.font,a.size&&'font-size:'+a.size,a.bold&&'font-weight:700',a.italic&&'font-style:italic',(a.underline||a.strike)&&'text-decoration:'+([a.underline?'underline':'',a.strike?'line-through':''].filter(Boolean).join(' ')),a.color&&'color:'+a.color,a.background&&'background-color:'+a.background].filter(Boolean).join(';')
    insert.split('\n').forEach((part,i)=>{
      if(i){
+       if(a.table){
+         closeList()
+         if(!tableRow)html+='<div class="tableScroll"><table class="richTable"><tbody><tr>'
+         else if(tableRow!==a.table)html+='</tr><tr>'
+         tableRow=a.table
+         html+='<td style="text-align:'+(a.align||'left')+'">'+(line||'<br>')+'</td>';line='';return
+       }
+       closeTable()
        const tag=a.list==='ordered'?'ol':a.list==='bullet'?'ul':'';
        if(tag!==list){closeList();if(tag){html+='<'+tag+'>';list=tag}}
        const block=tag?'li':a.header?'h'+a.header:'div';
@@ -81,6 +91,6 @@ function richText(v,key){
      if(part){const span=style?'<span style="'+style+'">'+esc(part)+'</span>':esc(part);line+=a.link?'<a href="'+esc(a.link)+'" rel="noopener noreferrer">'+span+'</a>':span}
    })
  }
- closeList()
+ closeList();closeTable()
  return html||line?'<div class="formatted"'+fontStyle(v,key)+'>'+html+line+'</div>':''
 }
