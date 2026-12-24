@@ -18,7 +18,7 @@ async function optimizePhoto(file){
  }finally{URL.revokeObjectURL(src)}
 }
 
-const sections={dashboard:'Panou principal',contacts:'Contacte',news:'Noutăți',people:'Profesori',students:'Activități studențești',awards:'Premianți',programs:'Programe de studii',plans:'Planuri de studii',media:'Galerie foto',videos:'Video și resurse',about:'Despre catedră',history:'Istoric',stats:'Cifre și repere',settings:'Setări site',messages:'Mesaje',team:'Utilizatori',account:'Contul meu'}
+const sections={dashboard:'Panou principal',contacts:'Contacte',news:'Noutăți',people:'Profesori',students:'Activități studențești',awards:'Premianți',programs:'Programe de studii',plans:'Planuri de studii',media:'Galerie foto',videos:'Video și resurse',about:'Despre catedră',history:'Istoric',stats:'Cifre și repere',settings:'Setări site',search:'Căutare globală',messages:'Mesaje',team:'Utilizatori',account:'Contul meu'}
 const fields={news:'title dateIso category excerpt content photo photos',people:'name role email photo cv field subjects bio office officeHours researchTags achievements publications',students:'title date text',awards:'title photo',programs:'title text',plans:'title category file',media:'title category photo',videos:'title category url',about:'title text',history:'year title text',stats:'title value',settings:'title faculty photo file'}
 const labels={title:'Titlu',dateIso:'Data publicării',category:'Categorie',excerpt:'Rezumat',content:'Textul articolului',photo:'Imagine',photos:'Imagini suplimentare',name:'Nume și prenume',role:'Funcție',email:'E-mail',cv:'CV',field:'Domeniu',subjects:'Discipline',bio:'Biografie',office:'Birou',officeHours:'Consultații',researchTags:'Domenii de cercetare',achievements:'Realizări',publications:'Publicații',date:'Data sau perioada',text:'Conținut',file:'Document',url:'Adresă web',year:'An',value:'Valoare',faculty:'Facultate',phone:'Telefon',address:'Adresă'}
 const repeat=['photos','researchTags','achievements','publications']
@@ -116,6 +116,8 @@ function render(){
  let html=''
  if(section==='dashboard'){
  html=`<p>Bun venit, ${esc(email)}. Modificările salvate sunt vizibile pe site-ul conectat la acest proiect Supabase.</p><div class="metrics">${['people','news','media','plans',...(role==='editor'?[]:['messages'])].map(k=>`<button data-action="page:${k}"><strong>${k==='messages'?messages.filter(m=>!m.seen).length:list(k).length}</strong>${k==='messages'?'Mesaje necitite':sections[k]}</button>`).join('')}</div><h2>Conținut recent</h2>`+items([...rows].sort((a,b)=>b.updated_at.localeCompare(a.updated_at)).slice(0,7).filter(r=>allowed.includes(r.kind)))
+ }else if(section==='search'){
+ html='<p>Caută în conținutul site-ului, inclusiv în textul articolelor și biografiilor.</p><input type="search" id="globalFind" placeholder="Caută în toate secțiunile" aria-label="Căutare globală"><div id="globalResults"></div>'
  }else if(section==='contacts'){html=contactsForm()
  }else if(section==='messages'){
  html=messages.map(m=>`<article><time>${new Date(m.created_at).toLocaleString('ro-RO')}</time><h3>${esc(m.name)} · ${esc(m.email)}</h3><p class="text">${esc(m.message)}</p>${!m.seen?action('seen:'+m.id,'Marchează citit'):''} ${action('discard:'+m.id,'Șterge','danger')}</article>`).join('')||'Nu există mesaje.'
@@ -129,6 +131,12 @@ function render(){
  }
  app.innerHTML=`<header><div class="wrap top">${brand}<div><a href="index.html" target="_blank" rel="noopener">Vezi site-ul ↗</a> ${action('logout','Deconectare')}</div></div></header><div class="admin wrap"><aside><small>${roleName[role]}</small>${sidebar}</aside><main><small>ADMINISTRARE / CATEDRA ITI</small><h1>${sections[section]}</h1>${html}</main></div>`
  if(section==='contacts')bindContacts()
+ if($('#globalFind')){
+ const normalize=v=>String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+ const input=$('#globalFind')
+ const search=()=>{const query=normalize(input.value).trim().split(/\s+/).filter(Boolean);const found=query.length?rows.filter(r=>fields[r.kind]&&allowed.includes(r.kind)&&query.every(w=>normalize(JSON.stringify(r.values)).includes(w))):[];$('#globalResults').innerHTML=query.length?'<p>'+found.length+' rezultate</p>'+items(found):'<p>Introdu un termen de căutare.</p>'}
+ input.oninput=search;search()
+ }
  if($('#find'))$('#find').oninput=e=>document.querySelectorAll('.record').forEach(el=>el.hidden=!el.textContent.toLowerCase().includes(e.target.value.toLowerCase()))
  if($('#member'))$('#member').onsubmit=e=>{e.preventDefault();run(e.submitter,async()=>{let v=Object.fromEntries(new FormData(e.target));v.email=v.email.trim().toLowerCase()
  const temporary=v.temporary;delete v.temporary
@@ -149,11 +157,19 @@ function editor(r){
  const multiple=repeat.includes(f),value=multiple?(v[f]||[]).join('\n'):v[f]??'',required=!i||['dateIso','content'].includes(f)
  const type={dateIso:'date',email:'email'}[f]||'text'
  return `<label>${labels[f]}${multiple?' · câte un element pe rând':''}${multiple||['text','content','bio','excerpt','subjects'].includes(f)?`<textarea name="${f}" ${required?'required':''}>${esc(value)}</textarea>`:`<input name="${f}" type="${type}" value="${esc(value)}" ${required?'required':''}>`}</label>${files[f]&&(f!=='url'||k==='videos')?((f==='photos'||(k==='media'&&!r&&f==='photo'))?`<div class="photoUploadGrid"><label class="photoUploadTile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="6" width="15" height="15" rx="3"/><path d="m4 17 5-5 8 7M7 3h11a3 3 0 0 1 3 3v10"/><circle cx="13" cy="10" r="1.5"/></svg><strong>Adaugă fotografii</strong><small data-upload-count>Niciun fișier selectat</small><input aria-label="Adaugă fotografii" type="file" data-field="${f}" accept="${files[f]}" multiple></label><label class="photoUploadTile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6h7l2 2h9v12H3zM12 17v-6m-3 3 3-3 3 3"/></svg><strong>Adaugă folder</strong><small data-upload-count>Niciun folder selectat</small><input aria-label="Adaugă folder" type="file" data-field="${f}" accept="image/jpeg,image/png,image/webp" webkitdirectory multiple></label><small class="photoUploadHint">JPG, PNG, WebP · optimizare automată</small></div>`:`<div class="photoUploadGrid singleUpload"><label class="photoUploadTile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">${f==='url'?'<rect x="3" y="5" width="13" height="14" rx="3"/><path d="m16 10 5-3v10l-5-3"/>':f==='photo'?'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="15" cy="8" r="2"/><path d="m3 17 6-6 12 10"/>':'<path d="M6 3h8l4 4v14H6zM14 3v5h4M12 17v-6m-3 3 3-3 3 3"/>'}</svg><strong>${f==='photo'?'Adaugă imagine':f==='url'?'Adaugă video':'Adaugă document'}</strong><small data-upload-count>Niciun fișier selectat</small><input aria-label="Încarcă ${labels[f].toLowerCase()}" type="file" data-field="${f}" accept="${files[f]}" ${multiple?'multiple':''}></label><small class="photoUploadHint">${f==='photo'?'JPG, PNG, WebP · optimizare automată':(f==='url'?'MP4':'PDF, DOC, DOCX')+' · maximum 50 MB per fișier'}</small></div>`):''}`
- }).join('')}<label>Ordine de afișare<input type="number" name="position" required value="${r?.position??Math.min(0,...list(k).map(x=>x.position))-1}"></label><p>Salvarea publică imediat modificările. Încarcă numai fișiere destinate publicului.</p><button>Salvează și publică</button></form>`)
+ }).join('')}<label>Ordine de afișare<input type="number" name="position" required value="${r?.position??Math.min(0,...list(k).map(x=>x.position))-1}"></label><p>Salvarea publică imediat modificările. Încarcă numai fișiere destinate publicului.</p><div class="tools"><button type="button" class="outline" id="previewEdit">Previzualizează</button><button>Salvează și publică</button></div><section id="editPreview" hidden aria-live="polite"></section></form>`)
  const form=$('#edit')
  for(const input of form.querySelectorAll('.photoUploadTile input'))input.addEventListener('change',()=>{input.parentElement.querySelector('[data-upload-count]').textContent=input.files.length?input.files.length+' fișiere selectate':'Niciun fișier selectat'})
  const fonts=bindFonts(form,v,['text','content','bio','excerpt','subjects','researchTags','achievements','publications'])
  const crop=k==='people'?bindPortrait(form,v):null
+ $('#previewEdit').onclick=()=>{
+ const result={...v,rich:fonts()}
+ for(const f of names){const val=form.elements.namedItem(f).value.trim();result[f]=repeat.includes(f)?val.split('\n').map(x=>x.trim()).filter(Boolean):val}
+ const panel=$('#editPreview')
+ panel.hidden=false
+ panel.innerHTML='<h3>Previzualizare nepublicată</h3><p>Fișierele noi selectate nu sunt încă încărcate. Aspectul final poate diferi de pagina publică.</p><article>'+names.map(f=>{const val=result[f];if(!val||Array.isArray(val)&&!val.length)return '';return '<div><small>'+esc(labels[f])+'</small>'+ (f==='photo'?pic(val):f==='photos'?val.map(x=>pic(x)).join(''):richText(result,f)||'<p class="text">'+esc(Array.isArray(val)?val.join('\n'):val)+'</p>')+'</div>'}).join('')+'</article>'
+ panel.scrollIntoView({block:'nearest'})
+ }
  form.onsubmit=e=>{e.preventDefault();run(e.submitter,async()=>{
  const result={...v,rich:fonts()}
  if(crop)result.crop=crop()
