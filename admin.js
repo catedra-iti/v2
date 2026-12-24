@@ -1,3 +1,22 @@
+async function optimizePhoto(file){
+ const limit=52428800,maxSide=2560;
+ const src=URL.createObjectURL(file);
+ try{
+  const img=new Image();
+  await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('Fotografia nu poate fi citită: '+file.name));img.src=src});
+  const scale=Math.min(1,maxSide/Math.max(img.naturalWidth,img.naturalHeight));
+  if(scale===1&&file.size<=1024*1024)return file;
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+  const ctx=canvas.getContext('2d');if(!ctx)throw Error('Browserul nu permite optimizarea fotografiei.');
+  ctx.drawImage(img,0,0,canvas.width,canvas.height);
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',0.9));
+  if(!blob||blob.type!=='image/webp'){if(file.size<=limit)return file;throw Error('Browserul nu poate comprima fotografia: '+file.name)}
+  if(scale===1&&blob.size>=file.size&&file.size<=limit)return file;
+  if(blob.size>limit)throw Error('Fotografia optimizată depășește 50 MB: '+file.name);
+  return new File([blob],file.name.replace(/\.[^.]+$/,'.webp'),{type:'image/webp'});
+ }finally{URL.revokeObjectURL(src)}
+}
 
 const sections={dashboard:'Panou principal',contacts:'Contacte',news:'Noutăți',people:'Profesori',students:'Activități studențești',awards:'Premianți',programs:'Programe de studii',plans:'Planuri de studii',media:'Galerie foto',videos:'Video și resurse',about:'Despre catedră',history:'Istoric',stats:'Cifre și repere',settings:'Setări site',messages:'Mesaje',team:'Utilizatori',account:'Contul meu'}
 const fields={news:'title dateIso category excerpt content photo photos',people:'name role email photo cv field subjects bio office officeHours researchTags achievements publications',students:'title date text',awards:'title photo',programs:'title text',plans:'title category file',media:'title category photo',videos:'title category url',about:'title text',history:'year title text',stats:'title value',settings:'title faculty photo file'}
@@ -129,7 +148,7 @@ function editor(r){
  show(`<h2>${r?'Editare':'Adăugare'} · ${sections[k]}</h2><form id="edit">${names.map((f,i)=>{
  const multiple=repeat.includes(f),value=multiple?(v[f]||[]).join('\n'):v[f]??'',required=!i||['dateIso','content'].includes(f)
  const type={dateIso:'date',email:'email'}[f]||'text'
- return `<label>${labels[f]}${multiple?' · câte un element pe rând':''}${multiple||['text','content','bio','excerpt','subjects'].includes(f)?`<textarea name="${f}" ${required?'required':''}>${esc(value)}</textarea>`:`<input name="${f}" type="${type}" value="${esc(value)}" ${required?'required':''}>`}</label>${files[f]&&(f!=='url'||k==='videos')?((f==='photos'||(k==='media'&&!r&&f==='photo'))?`<div class="photoUploadGrid"><label class="photoUploadTile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="6" width="15" height="15" rx="3"/><path d="m4 17 5-5 8 7M7 3h11a3 3 0 0 1 3 3v10"/><circle cx="13" cy="10" r="1.5"/></svg><strong>Adaugă fotografii</strong><small data-upload-count>Niciun fișier selectat</small><input aria-label="Adaugă fotografii" type="file" data-field="${f}" accept="${files[f]}" multiple></label><label class="photoUploadTile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6h7l2 2h9v12H3zM12 17v-6m-3 3 3-3 3 3"/></svg><strong>Adaugă folder</strong><small data-upload-count>Niciun folder selectat</small><input aria-label="Adaugă folder" type="file" data-field="${f}" accept="image/jpeg,image/png,image/webp" webkitdirectory multiple></label><small class="photoUploadHint">JPG, PNG, WebP · maximum 50 MB per fotografie</small></div>`:`<div class="photoUploadGrid singleUpload"><label class="photoUploadTile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">${f==='url'?'<rect x="3" y="5" width="13" height="14" rx="3"/><path d="m16 10 5-3v10l-5-3"/>':f==='photo'?'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="15" cy="8" r="2"/><path d="m3 17 6-6 12 10"/>':'<path d="M6 3h8l4 4v14H6zM14 3v5h4M12 17v-6m-3 3 3-3 3 3"/>'}</svg><strong>${f==='photo'?'Adaugă imagine':f==='url'?'Adaugă video':'Adaugă document'}</strong><small data-upload-count>Niciun fișier selectat</small><input aria-label="Încarcă ${labels[f].toLowerCase()}" type="file" data-field="${f}" accept="${files[f]}" ${multiple?'multiple':''}></label><small class="photoUploadHint">${f==='photo'?'JPG, PNG, WebP':f==='url'?'MP4':'PDF, DOC, DOCX'} · maximum 50 MB per fișier</small></div>`):''}`
+ return `<label>${labels[f]}${multiple?' · câte un element pe rând':''}${multiple||['text','content','bio','excerpt','subjects'].includes(f)?`<textarea name="${f}" ${required?'required':''}>${esc(value)}</textarea>`:`<input name="${f}" type="${type}" value="${esc(value)}" ${required?'required':''}>`}</label>${files[f]&&(f!=='url'||k==='videos')?((f==='photos'||(k==='media'&&!r&&f==='photo'))?`<div class="photoUploadGrid"><label class="photoUploadTile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="6" width="15" height="15" rx="3"/><path d="m4 17 5-5 8 7M7 3h11a3 3 0 0 1 3 3v10"/><circle cx="13" cy="10" r="1.5"/></svg><strong>Adaugă fotografii</strong><small data-upload-count>Niciun fișier selectat</small><input aria-label="Adaugă fotografii" type="file" data-field="${f}" accept="${files[f]}" multiple></label><label class="photoUploadTile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6h7l2 2h9v12H3zM12 17v-6m-3 3 3-3 3 3"/></svg><strong>Adaugă folder</strong><small data-upload-count>Niciun folder selectat</small><input aria-label="Adaugă folder" type="file" data-field="${f}" accept="image/jpeg,image/png,image/webp" webkitdirectory multiple></label><small class="photoUploadHint">JPG, PNG, WebP · optimizare automată</small></div>`:`<div class="photoUploadGrid singleUpload"><label class="photoUploadTile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">${f==='url'?'<rect x="3" y="5" width="13" height="14" rx="3"/><path d="m16 10 5-3v10l-5-3"/>':f==='photo'?'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="15" cy="8" r="2"/><path d="m3 17 6-6 12 10"/>':'<path d="M6 3h8l4 4v14H6zM14 3v5h4M12 17v-6m-3 3 3-3 3 3"/>'}</svg><strong>${f==='photo'?'Adaugă imagine':f==='url'?'Adaugă video':'Adaugă document'}</strong><small data-upload-count>Niciun fișier selectat</small><input aria-label="Încarcă ${labels[f].toLowerCase()}" type="file" data-field="${f}" accept="${files[f]}" ${multiple?'multiple':''}></label><small class="photoUploadHint">${f==='photo'?'JPG, PNG, WebP · optimizare automată':(f==='url'?'MP4':'PDF, DOC, DOCX')+' · maximum 50 MB per fișier'}</small></div>`):''}`
  }).join('')}<label>Ordine de afișare<input type="number" name="position" required value="${r?.position??Math.min(0,...list(k).map(x=>x.position))-1}"></label><p>Salvarea publică imediat modificările. Încarcă numai fișiere destinate publicului.</p><button>Salvează și publică</button></form>`)
  const form=$('#edit')
  for(const input of form.querySelectorAll('.photoUploadTile input'))input.addEventListener('change',()=>{input.parentElement.querySelector('[data-upload-count]').textContent=input.files.length?input.files.length+' fișiere selectate':'Niciun fișier selectat'})
@@ -148,8 +167,9 @@ function editor(r){
  const f=input.dataset.field
  if(input.hasAttribute('webkitdirectory')&&!/\.(jpe?g|png|webp)$/i.test(file.name))continue
  if((f==='photos'||f==='photo')&&!/\.(jpe?g|png|webp)$/i.test(file.name))throw Error('Format foto neacceptat.')
- if(file.size>52428800)throw Error('Fișierul depășește 50 MB.')
- uploads.push({input,file})
+ const photo=f==='photos'||f==='photo'
+ if(!photo&&file.size>52428800)throw Error('Fișierul depășește 50 MB.')
+ uploads.push({input,file:photo?await optimizePhoto(file):file})
  }
  for(const {input,file} of uploads){
  if(file.size>52428800)throw Error('Fișierul depășește 50 MB.')
