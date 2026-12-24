@@ -527,3 +527,6 @@ header:has(#primary) .utility{display:none}
 @media(max-width:480px){.adminPage .record{padding:10px}.adminPage .admin main{padding:12px}.adminPage .login{padding:22px}}
 
 .photoUploadGrid.singleUpload{grid-template-columns:minmax(0,1fr)}
+
+/* Responsive rich text tables */
+.tableScroll{max-width:100%;overflow-x:auto;margin:1em 0}.richTable,.writer .ql-editor table{border-collapse:collapse;width:100%;table-layout:fixed}.richTable td,.writer .ql-editor td{border:1px solid #aab4c2;padding:.5rem;min-width:3rem;overflow-wrap:anywhere;vertical-align:top}.writer .ql-editor{overflow-x:auto}.richTable{min-width:240px}
