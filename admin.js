@@ -289,7 +289,7 @@ function bindFonts(form,record,keys){
    box.innerHTML='<div class="tools" role="group" aria-label="Formatare · '+esc(name)+'"></div><div class="draft"></div>'
    label.after(box)
    const bar=box.firstElementChild
-   const q=new Quill(box.lastElementChild,{theme:null,formats:['font','size','bold','italic','underline','align','strike','color','background','header','list','link'],modules:{toolbar:false,history:{userOnly:true}}})
+   const q=new Quill(box.lastElementChild,{theme:null,formats:['font','size','bold','italic','underline','align','strike','color','background','header','list','link','table'],modules:{toolbar:false,table:true,history:{userOnly:true}}})
    q.root.setAttribute('aria-label',name)
    q.root.setAttribute('aria-multiline','true')
    q.root.setAttribute('role','textbox')
@@ -379,6 +379,32 @@ function bindFonts(form,record,keys){
        }catch(e){toast('Import Word: '+e.message)}
      };input.click()
    })
+   const tableModule=q.getModule('table')
+   if(tableModule){
+     const tableAction=fn=>{
+       q.focus()
+       if(range)q.setSelection(Math.min(range.index,q.getLength()-1),0,'silent')
+       q.history.cutoff();fn();q.history.cutoff()
+     }
+     action('Inserează tabel','Tabel',()=>tableAction(()=>{
+       if(tableModule.getTable()[0]){toast('Ieși din tabel înainte de a insera altul.');return}
+       const rows=prompt('Număr de rânduri (1–20):','3')
+       if(rows===null)return
+       const cols=prompt('Număr de coloane (1–10):','3')
+       if(cols===null)return
+       if(!/^\d+$/.test(rows)||!/^\d+$/.test(cols)||+rows<1||+rows>20||+cols<1||+cols>10){toast('Dimensiuni invalide.');return}
+       tableModule.insertTable(+rows,+cols)
+     }))
+     const menu=document.createElement('select')
+     menu.setAttribute('aria-label','Editare tabel')
+     for(const [value,label] of [['','Editare tabel'],['insertRowAbove','Rând deasupra'],['insertRowBelow','Rând dedesubt'],['insertColumnLeft','Coloană la stânga'],['insertColumnRight','Coloană la dreapta'],['deleteRow','Șterge rând'],['deleteColumn','Șterge coloană'],['deleteTable','Șterge tabel']])menu.add(new Option(label,value))
+     menu.onchange=()=>{const method=menu.value;menu.value='';if(!method)return;tableAction(()=>{
+       if(!tableModule.getTable()[0]){toast('Selectează o celulă din tabel.');return}
+       if(method.startsWith('delete')&&!confirm('Confirmi eliminarea? Poți anula din editor.'))return
+       tableModule[method]()
+     })}
+     bar.append(menu)
+   }
    function refresh(){
      const a=q.hasFocus()?q.getFormat():q.getFormat(range||{index:0,length:0})
      font.value=a.font||'';size.value=a.size||'';heading.value=a.header||'';list.value=a.list||''
