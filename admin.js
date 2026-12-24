@@ -231,7 +231,7 @@ function bindFonts(form,record,keys){
    box.innerHTML='<div class="tools" role="group" aria-label="Formatare · '+esc(name)+'"></div><div class="draft"></div>'
    label.after(box)
    const bar=box.firstElementChild
-   const q=new Quill(box.lastElementChild,{theme:null,formats:['font','size','bold','italic','underline','align','strike','color','background'],modules:{toolbar:false,history:{userOnly:true}}})
+   const q=new Quill(box.lastElementChild,{theme:null,formats:['font','size','bold','italic','underline','align','strike','color','background','header','list','link'],modules:{toolbar:false,history:{userOnly:true}}})
    q.root.setAttribute('aria-label',name)
    q.root.setAttribute('aria-multiline','true')
    q.root.setAttribute('role','textbox')
@@ -260,6 +260,9 @@ function bindFonts(form,record,keys){
    }
    const font=pick('font','Font',[['',base||'Implicit'],...[...typefaces].slice(1)])
    const size=pick('size','Mărime',[['','Auto'],...sizes.map(n=>[n,n.replace('pt',' pt')])])
+   const heading=pick('header','Stil paragraf',[['','Normal'],['1','Titlu 1'],['2','Titlu 2'],['3','Titlu 3']])
+   heading.onchange=()=>apply('header',Number(heading.value)||false)
+   const list=pick('list','Listă',[['','Fără listă'],['bullet','Cu marcatori'],['ordered','Numerotată']])
    function apply(type,value){
      const selection=range&&{index:range.index,length:range.length}
      if(!q.hasFocus()){
@@ -268,8 +271,8 @@ function bindFonts(form,record,keys){
      }
      if(type==='clear'){
        const r=q.getSelection()
-       if(r.length)q.removeFormat(r.index,r.length,'user')
-       else for(const k of ['bold','italic','underline','font','size','align','strike','color','background'])q.format(k,false,'user')
+       if(r?.length)q.removeFormat(r.index,r.length,'user')
+       else for(const k of ['bold','italic','underline','font','size','align','strike','color','background','header','list','link'])q.format(k,false,'user')
      }else q.format(type,value,'user')
      range=q.getSelection()
      refresh()
@@ -294,9 +297,20 @@ function bindFonts(form,record,keys){
      button('align','<svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="2" d="M2 4h20M'+x+' 9h'+w+'M2 14h20M'+x+' 19h'+w+'"/></svg>',title,val)
    }
    button('clear','T<sub>×</sub>','Șterge formatarea')
+   function action(title,caption,fn){
+     const b=document.createElement('button');b.type='button';b.title=title;b.setAttribute('aria-label',title);b.textContent=caption;b.onmousedown=e=>e.preventDefault();b.onclick=fn;bar.append(b)
+   }
+   action('Anulează','↶',()=>q.history.undo())
+   action('Refă','↷',()=>q.history.redo())
+   action('Inserează link HTTPS','Link',()=>{
+     const address=prompt('Adresa HTTPS a linkului (gol pentru eliminare):');
+     if(address===null)return;
+     if(address&&!/^https:\/\//i.test(address)){toast('Folosește o adresă HTTPS.');return}
+     apply('link',address||false)
+   })
    function refresh(){
      const a=q.hasFocus()?q.getFormat():q.getFormat(range||{index:0,length:0})
-     font.value=a.font||'';size.value=a.size||''
+     font.value=a.font||'';size.value=a.size||'';heading.value=a.header||'';list.value=a.list||''
      for(const {b,type,val} of buttons)if(type!=='clear')b.setAttribute('aria-pressed',String(type==='align'?(a.align||false)===val:!!a[type]))
    }
    q.on('selection-change',r=>{if(r){range=r;refresh()}})
