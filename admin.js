@@ -214,6 +214,64 @@ run(null,start)
 
 
 
+
+async function importWord(file){
+ if(!/\.docx$/i.test(file.name)||file.size>20*1024*1024)throw Error('Alege un document DOCX de maximum 20 MB.')
+ const bytes=new Uint8Array(await file.arrayBuffer()),v=new DataView(bytes.buffer)
+ let end=-1
+ for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65557);i--)if(v.getUint32(i,true)===0x06054b50&&i+22+v.getUint16(i+20,true)===bytes.length){end=i;break}
+ if(end<0)throw Error('Document ZIP invalid.')
+ let p=v.getUint32(end+16,true),xml
+ for(let n=0;n<v.getUint16(end+10,true);n++){
+   if(p+46> end||v.getUint32(p,true)!==0x02014b50)throw Error('Arhivă invalidă.')
+   const len=v.getUint16(p+28,true),extra=v.getUint16(p+30,true),comment=v.getUint16(p+32,true)
+   const name=new TextDecoder().decode(bytes.subarray(p+46,p+46+len))
+   if(name==='word/document.xml'){
+     const method=v.getUint16(p+10,true),compressed=v.getUint32(p+20,true),size=v.getUint32(p+24,true),offset=v.getUint32(p+42,true)
+     if(v.getUint16(p+8,true)&1||size>8*1024*1024||offset+30>bytes.length||v.getUint32(offset,true)!==0x04034b50)throw Error('Document protejat sau prea mare.')
+     const start=offset+30+v.getUint16(offset+26,true)+v.getUint16(offset+28,true)
+     if(start+compressed>bytes.length)throw Error('Arhivă incompletă.')
+     let data=bytes.subarray(start,start+compressed)
+     if(method===8){
+       const reader=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader()
+       const chunks=[];let total=0
+       while(true){const {done,value}=await reader.read();if(done)break;total+=value.length;if(total>8*1024*1024){await reader.cancel();throw Error('Document prea mare.')}chunks.push(value)}
+       data=new Uint8Array(await new Blob(chunks).arrayBuffer())
+     }else if(method!==0)throw Error('Compresie nesuportată.')
+     if(data.length!==size)throw Error('Document incomplet.')
+     xml=new TextDecoder().decode(data);break
+   }
+   p+=46+len+extra+comment
+ }
+ if(!xml||/<!DOCTYPE/i.test(xml))throw Error('Document Word invalid.')
+ const doc=new DOMParser().parseFromString(xml,'application/xml'),ns='http://schemas.openxmlformats.org/wordprocessingml/2006/main'
+ if(doc.querySelector('parsererror'))throw Error('XML invalid.')
+ const children=(node,name)=>Array.from(node?.children||[]).filter(x=>x.namespaceURI===ns&&x.localName===name)
+ const child=(node,name)=>children(node,name)[0]
+ const val=(node)=>node?.getAttributeNS(ns,'val')
+ const enabled=(node)=>!!node&&!['0','false','off','none'].includes(val(node))
+ const ops=[]
+ for(const para of doc.getElementsByTagNameNS(ns,'p')){
+   for(const run of para.getElementsByTagNameNS(ns,'r')){
+     const pr=child(run,'rPr'),a={}
+     for(const [word,format] of [['b','bold'],['i','italic'],['u','underline'],['strike','strike']])if(enabled(child(pr,word)))a[format]=true
+     const color=val(child(pr,'color'));if(/^[0-9a-f]{6}$/i.test(color||''))a.color='#'+color
+     const size=Number(val(child(pr,'sz')))/2+'pt';if(sizes.includes(size))a.size=size
+     for(const node of run.children){
+       if(node.namespaceURI!==ns)continue
+       const insert=node.localName==='t'?node.textContent:node.localName==='tab'?'\t':['br','cr'].includes(node.localName)?'\n':''
+       if(insert)ops.push({insert,attributes:a})
+     }
+   }
+   const pr=child(para,'pPr'),a={},style=val(child(pr,'pStyle'))||'',heading=/^(?:heading|titlu)\s*([123])$/i.exec(style)
+   if(heading)a.header=Number(heading[1])
+   const align=val(child(pr,'jc'));if(['center','right','both'].includes(align))a.align=align==='both'?'justify':align
+   ops.push({insert:'\n',attributes:a})
+ }
+ if(!ops.some(o=>o.insert.trim()))throw Error('Documentul nu conține text importabil.')
+ return cleanOps(ops)
+}
+
 function bindFonts(form,record,keys){
  const editors=[]
  if(!window.Quill)return ()=>record.rich||{}
@@ -307,6 +365,19 @@ function bindFonts(form,record,keys){
      if(address===null)return;
      if(address&&!/^https:\/\//i.test(address)){toast('Folosește o adresă HTTPS.');return}
      apply('link',address||false)
+   })
+   action('Importă document Word','Word',()=>{
+     const input=document.createElement('input');input.type='file';input.accept='.docx'
+     input.onchange=async()=>{
+       if(!input.files[0])return
+       try{
+         const ops=await importWord(input.files[0])
+         if(!box.isConnected)return
+         if(q.getText().trim()&&!confirm('Înlocuiești textul existent cu documentul Word? Poți anula din editor.'))return
+         q.history.cutoff();q.setContents(ops,'user');q.history.cutoff()
+         toast('Text importat. Verifică formatarea; imaginile și structura tabelelor nu sunt importate.')
+       }catch(e){toast('Import Word: '+e.message)}
+     };input.click()
    })
    function refresh(){
      const a=q.hasFocus()?q.getFormat():q.getFormat(range||{index:0,length:0})
