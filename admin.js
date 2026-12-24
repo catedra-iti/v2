@@ -18,12 +18,12 @@ async function optimizePhoto(file){
  }finally{URL.revokeObjectURL(src)}
 }
 
-const sections={dashboard:'Panou principal',contacts:'Contacte',news:'Noutăți',people:'Profesori',students:'Activități studențești',awards:'Premianți',programs:'Programe de studii',plans:'Planuri de studii',media:'Galerie foto',videos:'Video și resurse',about:'Despre catedră',history:'Istoric',stats:'Cifre și repere',settings:'Setări site',search:'Căutare globală',messages:'Mesaje',team:'Utilizatori',account:'Contul meu'}
+const sections={dashboard:'Panou principal',contacts:'Contacte',news:'Noutăți',people:'Profesori',students:'Activități studențești',awards:'Premianți',programs:'Programe de studii',plans:'Planuri de studii',media:'Galerie foto',videos:'Video și resurse',about:'Despre catedră',history:'Istoric',stats:'Cifre și repere',settings:'Setări site',search:'Căutare globală',drafts:'Ciorne',revisions:'Versiuni',trash:'Coș de reciclare',audit:'Jurnal de activitate',messages:'Mesaje',team:'Utilizatori',account:'Contul meu'}
 const fields={news:'title dateIso category excerpt content photo photos',people:'name role email photo cv field subjects bio office officeHours researchTags achievements publications',students:'title date text',awards:'title photo',programs:'title text',plans:'title category file',media:'title category photo',videos:'title category url',about:'title text',history:'year title text',stats:'title value',settings:'title faculty photo file'}
 const labels={title:'Titlu',dateIso:'Data publicării',category:'Categorie',excerpt:'Rezumat',content:'Textul articolului',photo:'Imagine',photos:'Imagini suplimentare',name:'Nume și prenume',role:'Funcție',email:'E-mail',cv:'CV',field:'Domeniu',subjects:'Discipline',bio:'Biografie',office:'Birou',officeHours:'Consultații',researchTags:'Domenii de cercetare',achievements:'Realizări',publications:'Publicații',date:'Data sau perioada',text:'Conținut',file:'Document',url:'Adresă web',year:'An',value:'Valoare',faculty:'Facultate',phone:'Telefon',address:'Adresă'}
 const repeat=['photos','researchTags','achievements','publications']
 const files={photo:'image/jpeg,image/png,image/webp',photos:'image/jpeg,image/png,image/webp',cv:'.pdf,.doc,.docx',file:'.pdf,.doc,.docx',url:'video/mp4'}
-let role,email,section='dashboard',messages=[],team=[]
+let role,email,section='dashboard',messages=[],team=[],draftRows=[],logRows=[],workflowError=''
 function login(){
  role=null;rows=[];team=[];messages=[]
  app.innerHTML=`<header><div class="top wrap">${brand}<a href="index.html">Înapoi la site</a></div></header><main class="login"><small>UPSC · CATEDRA ITI</small><h1>Administrare</h1><p>Acces pentru administratorii și redactorii catedrei.</p><form id="auth"><label>E-mail<input name="email" type="email" autocomplete="username" required></label><label>Parolă<input type="password" autocomplete="current-password" name="password" required></label><button>Autentificare</button></form></main>`
@@ -43,6 +43,16 @@ async function refresh(){
  await loadRows()
  if(role!=='editor')messages=await check(db.from('iti_messages').select('*').order('created_at',{ascending:false}))
  if(section==='team')team=await check(db.from('iti_team').select('*').order('email'))
+ workflowError=''
+ try{
+ if(section==='drafts')draftRows=await check(db.from('iti_drafts').select('*').order('updated_at',{ascending:false}).limit(200))
+ if(['revisions','trash','audit'].includes(section)){
+ let query=db.from('iti_content_log').select('*').order('occurred_at',{ascending:false}).order('event_id',{ascending:false})
+ if(section==='trash')query=query.eq('operation','DELETE')
+ if(section==='revisions')query=query.eq('operation','UPDATE')
+ logRows=await check(query.limit(200))
+ }
+ }catch(e){draftRows=[];logRows=[];workflowError='Funcționalitatea nu este disponibilă: '+e.message}
  render()
 }
 const action=(key,text,cls='')=>`<button class="${cls}" data-action="${esc(key)}">${esc(text)}</button>`
@@ -116,6 +126,8 @@ function render(){
  let html=''
  if(section==='dashboard'){
  html=`<p>Bun venit, ${esc(email)}. Modificările salvate sunt vizibile pe site-ul conectat la acest proiect Supabase.</p><div class="metrics">${['people','news','media','plans',...(role==='editor'?[]:['messages'])].map(k=>`<button data-action="page:${k}"><strong>${k==='messages'?messages.filter(m=>!m.seen).length:list(k).length}</strong>${k==='messages'?'Mesaje necitite':sections[k]}</button>`).join('')}</div><h2>Conținut recent</h2>`+items([...rows].sort((a,b)=>b.updated_at.localeCompare(a.updated_at)).slice(0,7).filter(r=>allowed.includes(r.kind)))
+ }else if(['drafts','revisions','trash','audit'].includes(section)){
+ html=workflowError?'<p role="status">'+esc(workflowError)+'</p>':workflowView()
  }else if(section==='search'){
  html='<p>Caută în conținutul site-ului, inclusiv în textul articolelor și biografiilor.</p><input type="search" id="globalFind" placeholder="Caută în toate secțiunile" aria-label="Căutare globală"><div id="globalResults"></div>'
  }else if(section==='contacts'){html=contactsForm()
@@ -151,17 +163,43 @@ function render(){
 function items(records){
  return records.map(({id,kind,values:v})=>`<article class="record">${kind==='people'?portrait(v):pic(v.photo)}<div><small>${sections[kind]} · ${esc(v.category||v.role||v.year||v.date||v.dateIso||'')}</small><h3>${esc(v.name||v.title)}</h3></div>${action('edit:'+id,'Editează','outline')}${kind!=='settings'?action('remove:'+id,'Șterge','danger'):''}</article>`).join('')||'<p>Lista este goală.</p>'
 }
-function editor(r){
- const k=r?.kind||section,v=r?.values||{},names=fields[k].split(' ')
+function workflowView(){
+ if(section==='drafts')return '<p>Ciorne private. Fișierele locale nu sunt încărcate până la publicare.</p>'+ (draftRows.map(d=>'<article><small>'+esc(sections[d.kind])+' · '+esc(new Date(d.updated_at).toLocaleString('ro-RO'))+'</small><h3>'+esc(d.values.name||d.values.title||'Fără titlu')+'</h3>'+action('openDraft:'+d.id,'Editează')+' '+action('dropDraft:'+d.id,'Elimină ciorna','danger')+'</article>').join('')||'<p>Nu există ciorne.</p>')
+ const entries=section==='trash'?logRows.filter(e=>!rows.some(r=>r.id===e.content_id)):logRows
+ const opName={INSERT:'Creare',UPDATE:'Modificare',DELETE:'Ștergere'}
+ return '<p>Ultimele 200 de evenimente disponibile, înregistrate de server după activare.</p>'+(entries.map(e=>{
+ const v=(e.old_record||e.new_record)?.values||{}
+ const current=rows.find(r=>r.id===e.content_id)
+ return '<article><small>'+esc(sections[e.kind]||e.kind)+' · '+esc(new Date(e.occurred_at).toLocaleString('ro-RO'))+'</small><h3>'+esc(v.name||v.title||e.content_id)+'</h3><p>'+esc(opName[e.operation])+' · ID utilizator: '+esc(e.actor_id||'Sistem')+'</p>'+ (section==='trash'||section==='revisions'&&current?action('restore:'+e.event_id,'Restaurează','outline'):'')+'</article>'
+ }).join('')||'<p>Nu există înregistrări.</p>')
+}
+function editor(r,d=null){
+ const k=d?.kind||r?.kind||section,v=d?.values||r?.values||{},names=fields[k].split(' ')
+ let draft=d
+ if(d?.source_id&&(!r||r.updated_at!==d.base_updated_at)){toast('Ciorna se bazează pe o versiune veche. Verifică înregistrarea actuală înainte de publicare.');return}
+
  show(`<h2>${r?'Editare':'Adăugare'} · ${sections[k]}</h2><form id="edit">${names.map((f,i)=>{
  const multiple=repeat.includes(f),value=multiple?(v[f]||[]).join('\n'):v[f]??'',required=!i||['dateIso','content'].includes(f)
  const type={dateIso:'date',email:'email'}[f]||'text'
  return `<label>${labels[f]}${multiple?' · câte un element pe rând':''}${multiple||['text','content','bio','excerpt','subjects'].includes(f)?`<textarea name="${f}" ${required?'required':''}>${esc(value)}</textarea>`:`<input name="${f}" type="${type}" value="${esc(value)}" ${required?'required':''}>`}</label>${files[f]&&(f!=='url'||k==='videos')?((f==='photos'||(k==='media'&&!r&&f==='photo'))?`<div class="photoUploadGrid"><label class="photoUploadTile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="6" width="15" height="15" rx="3"/><path d="m4 17 5-5 8 7M7 3h11a3 3 0 0 1 3 3v10"/><circle cx="13" cy="10" r="1.5"/></svg><strong>Adaugă fotografii</strong><small data-upload-count>Niciun fișier selectat</small><input aria-label="Adaugă fotografii" type="file" data-field="${f}" accept="${files[f]}" multiple></label><label class="photoUploadTile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6h7l2 2h9v12H3zM12 17v-6m-3 3 3-3 3 3"/></svg><strong>Adaugă folder</strong><small data-upload-count>Niciun folder selectat</small><input aria-label="Adaugă folder" type="file" data-field="${f}" accept="image/jpeg,image/png,image/webp" webkitdirectory multiple></label><small class="photoUploadHint">JPG, PNG, WebP · optimizare automată</small></div>`:`<div class="photoUploadGrid singleUpload"><label class="photoUploadTile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">${f==='url'?'<rect x="3" y="5" width="13" height="14" rx="3"/><path d="m16 10 5-3v10l-5-3"/>':f==='photo'?'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="15" cy="8" r="2"/><path d="m3 17 6-6 12 10"/>':'<path d="M6 3h8l4 4v14H6zM14 3v5h4M12 17v-6m-3 3 3-3 3 3"/>'}</svg><strong>${f==='photo'?'Adaugă imagine':f==='url'?'Adaugă video':'Adaugă document'}</strong><small data-upload-count>Niciun fișier selectat</small><input aria-label="Încarcă ${labels[f].toLowerCase()}" type="file" data-field="${f}" accept="${files[f]}" ${multiple?'multiple':''}></label><small class="photoUploadHint">${f==='photo'?'JPG, PNG, WebP · optimizare automată':(f==='url'?'MP4':'PDF, DOC, DOCX')+' · maximum 50 MB per fișier'}</small></div>`):''}`
- }).join('')}<label>Ordine de afișare<input type="number" name="position" required value="${r?.position??Math.min(0,...list(k).map(x=>x.position))-1}"></label><p>Salvarea publică imediat modificările. Încarcă numai fișiere destinate publicului.</p><div class="tools"><button type="button" class="outline" id="previewEdit">Previzualizează</button><button>Salvează și publică</button></div><section id="editPreview" hidden aria-live="polite"></section></form>`)
+ }).join('')}<label>Ordine de afișare<input type="number" name="position" required value="${d?.position??r?.position??Math.min(0,...list(k).map(x=>x.position))-1}"></label><p>Salvarea publică imediat modificările. Încarcă numai fișiere destinate publicului.</p><div class="tools"><button type="button" class="outline" id="previewEdit">Previzualizează</button><button type="button" class="outline" id="saveDraft">Salvează ciorna</button><button>Salvează și publică</button></div><section id="editPreview" hidden aria-live="polite"></section></form>`)
  const form=$('#edit')
  for(const input of form.querySelectorAll('.photoUploadTile input'))input.addEventListener('change',()=>{input.parentElement.querySelector('[data-upload-count]').textContent=input.files.length?input.files.length+' fișiere selectate':'Niciun fișier selectat'})
  const fonts=bindFonts(form,v,['text','content','bio','excerpt','subjects','researchTags','achievements','publications'])
  const crop=k==='people'?bindPortrait(form,v):null
+ $('#saveDraft').onclick=e=>run(e.currentTarget,async()=>{
+ if([...form.querySelectorAll('[type=file]')].some(i=>i.files.length))throw Error('Ciorna salvează text și adrese existente. Elimină fișierele selectate sau publică doar după verificare.')
+ const values={...v,rich:fonts()}
+ if(crop)values.crop=crop()
+ for(const f of names){const val=form.elements.namedItem(f).value.trim();values[f]=repeat.includes(f)?val.split('\n').map(x=>x.trim()).filter(Boolean):val}
+ const position=Number(form.elements.position.value)
+ if(!Number.isInteger(position))throw Error('Ordinea trebuie să fie un număr întreg.')
+ const patch={kind:k,source_id:r?.id||null,base_updated_at:r?.updated_at||null,position,values}
+ const query=db.from('iti_drafts')
+ const saved=await check((draft?query.update(patch).eq('id',draft.id).eq('updated_at',draft.updated_at):query.insert(patch)).select().maybeSingle())
+ if(!saved)throw Error('Ciorna a fost modificată între timp.')
+ draft=saved;toast('Ciornă salvată. Site-ul public nu s-a modificat.')
+ })
  $('#previewEdit').onclick=()=>{
  const result={...v,rich:fonts()}
  for(const f of names){const val=form.elements.namedItem(f).value.trim();result[f]=repeat.includes(f)?val.split('\n').map(x=>x.trim()).filter(Boolean):val}
@@ -171,6 +209,7 @@ function editor(r){
  panel.scrollIntoView({block:'nearest'})
  }
  form.onsubmit=e=>{e.preventDefault();run(e.submitter,async()=>{
+ if(!confirm('Publici modificările pe site-ul conectat?'))return
  const result={...v,rich:fonts()}
  if(crop)result.crop=crop()
  for(const f of names){
@@ -204,10 +243,12 @@ function editor(r){
  if(k==='media'&&!r&&galleryUrls.length>1){
  const entries=galleryUrls.map((photo,i)=>({id:crypto.randomUUID(),kind:k,position:patch.position-galleryUrls.length+1+i,values:{...result,photo}}))
  await check(q.insert(entries))
+ if(draft)try{await check(db.from('iti_drafts').delete().eq('id',draft.id).eq('updated_at',draft.updated_at))}catch(e){toast('Fotografiile au fost publicate, dar ciorna nu a fost eliminată.')}
  modal.close();await refresh();toast(galleryUrls.length+' fotografii au fost publicate.');return
  }
  const saved=await check((r?q.update(patch).eq('id',r.id).eq('updated_at',r.updated_at):q.insert({...patch,id:crypto.randomUUID(),kind:k})).select().maybeSingle())
  if(!saved)throw Error('Înregistrarea a fost modificată sau accesul a fost revocat. Reîncarcă pagina.')
+ if(draft)try{await check(db.from('iti_drafts').delete().eq('id',draft.id).eq('updated_at',draft.updated_at))}catch(e){toast('Conținut publicat; ciorna a rămas salvată.');modal.close();await refresh();return}
  modal.close();await refresh();toast('Modificările au fost publicate.')
  })}
 }
@@ -218,6 +259,26 @@ app.onclick=e=>{
  if(op==='logout'){await db.auth.signOut({scope:'local'});return login()}
  if(op==='page')section=id
  if(op==='edit'||op==='add')return editor(r)
+ if(op==='openDraft'){
+ const d=draftRows.find(x=>x.id===id)
+ if(!d)throw Error('Ciornă indisponibilă.')
+ return editor(rows.find(x=>x.id===d.source_id),d)
+ }
+ if(op==='dropDraft'&&confirm('Elimini definitiv ciorna?')){
+ const d=draftRows.find(x=>x.id===id)
+ await check(db.from('iti_drafts').delete().eq('id',id).eq('updated_at',d.updated_at).select('id').single())
+ }
+ if(op==='restore'){
+ const e=logRows.find(x=>x.event_id===id),old=e?.old_record
+ if(!old||!fields[old.kind])throw Error('Versiune indisponibilă.')
+ const current=rows.find(x=>x.id===e.content_id)
+ if(e.operation==='DELETE'&&current||e.operation==='UPDATE'&&(!current||current.kind!==old.kind))throw Error('Starea înregistrării s-a schimbat. Reîncarcă lista.')
+ if(!confirm('Restaurezi versiunea selectată și o publici imediat?'))return
+ const patch={values:old.values,position:old.position}
+ const query=db.from('iti_content')
+ await check((current?query.update(patch).eq('id',current.id).eq('updated_at',current.updated_at):query.insert({...patch,id:old.id,kind:old.kind})).select().single())
+ toast('Versiunea a fost restaurată.')
+ }
  if(op==='remove'&&confirm('Ștergi înregistrarea de pe site? Fișierele rămân în stocare.'))await check(db.from('iti_content').delete().eq('id',id).eq('updated_at',r.updated_at).select().single())
  if(op==='seen')await check(db.from('iti_messages').update({seen:true}).eq('id',id))
  if(op==='discard'&&confirm('Ștergi definitiv mesajul?'))await check(db.from('iti_messages').delete().eq('id',id))
