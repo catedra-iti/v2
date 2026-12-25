@@ -1,1 +1,19 @@
-<!doctype html><html lang="ro"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Administrare · UPSC</title><link rel="stylesheet" href="editor/quill.core.css"><link rel="stylesheet" href="style.css?v=mobile-fluid-1"><link rel="icon" type="image/svg+xml" href="iti.svg"></head><body class="adminPage"><div id="app">Se încarcă…</div><dialog id="dialog"></dialog><div id="toast" role="status"></div><script src="supabase.js"></script><script src="common.js?v=mobile-fluid-1"></script><script src="editor/quill.js"></script><script src="admin.js?v=mobile-fluid-1"></script></body></html>
+<!doctype html><html lang="ro"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Administrare · UPSC</title><link rel="stylesheet" href="editor/quill.core.css"><link rel="stylesheet" href="style.css?v=apple-controls-1"><link rel="icon" type="image/svg+xml" href="iti.svg"><style>
+/* Apple-inspired controls, preserving academic palette and semantic states */
+:where(button,a.button,a.btn,.goBack,.deptLinks a,.identity .link){font-family: -apple-system,BlinkMacSystemFont,"Inter",sans-serif;letter-spacing:-.015em; -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body button:not(.thumb):not(.photoTile):not(.ql-toolbar button),body a.button,body a.btn,body .goBack,body .deptLinks a,body .identity .link{border-radius:999px!important;transition:background-color .24s ease,box-shadow .24s ease,transform .24s cubic-bezier(.2,.8,.2,1),color .24s ease}
+body button:not(:disabled):not(.thumb):not(.photoTile):not(.viewer button):not(.ql-toolbar button):hover{filter:brightness(1.06);box-shadow:0 3px 12px #102b5018}
+body button:not(:disabled):not(.viewer button):active,body a.button:active,body a.btn:active{transform:scale(.97)}
+body button:disabled{opacity:.55;cursor:not-allowed}
+body button:focus-visible,body a.button:focus-visible,body a.btn:focus-visible{outline:3px solid #80b9ee;outline-offset:3px}
+#app .academicReach .contactSend button{border-radius:999px!important;padding-inline:20px}
+#app .studyTabs button{border-radius:12px 12px 0 0!important;box-shadow:none!important}
+#app .studyTabs button:hover{background:#f0f5fa}
+header .academicTools button{border-radius:999px!important;border:0;padding:8px 14px;background:#f2f5f9;box-shadow:none}
+header #primary>a{border-radius:12px;padding-inline:12px}
+header #primary>a:hover{background:#ffffff12}
+.adminPage .writer .tools button,.adminPage .admin aside button{border-radius:12px!important}
+.adminPage .metrics button{border-radius:18px!important}
+@media(max-width:760px){body button:not(.thumb):not(.photoTile):not(.ql-toolbar button){min-height:44px}}
+@media(prefers-reduced-motion:reduce){body button,body a.button,body a.btn{transition:none!important;transform:none!important}}
+</style></head><body class="adminPage"><div id="app">Se încarcă…</div><dialog id="dialog"></dialog><div id="toast" role="status"></div><script src="supabase.js"></script><script src="common.js?v=mobile-fluid-1"></script><script src="editor/quill.js"></script><script src="admin.js?v=mobile-fluid-1"></script></body></html>
