@@ -115,10 +115,20 @@ body :is(.academicReach,.studyPlan,.studyContent) a:hover{color:#1767a3;backgrou
 #app .historyResearch h2{font:700 30px Georgia,serif;background:none;text-align:left;color:#0b3054}
 #app .historyResearch article{background:none;border:0;border-bottom:1px solid #d5dfe5;box-shadow:none;padding:14px 0}
 @media(max-width:760px){#app .historyAcademic{grid-template-columns:1fr;gap:12px}#app .historyTimeline article{grid-template-columns:62px minmax(0,1fr);gap:12px}#app .historyTimeline time{font-size:22px}#app .historyTimeline h3{font-size:21px}}
+</style><style>
+#app main .historyAcademic{display:grid!important;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px}
+#app main .historyTimeline{position:relative}
+#app main .historyTimeline article{display:grid!important;grid-template-columns:90px minmax(0,1fr);gap:24px;padding:0!important;margin:0!important;border:0!important;background:white!important}
+#app main .historyTimeline article>div{padding:0 0 28px 24px;border-left:2px solid #548ab0}
+#app main .historyTimeline time{font:700 32px Georgia,serif!important;color:#0b3054!important}
+#app main .historyTimeline h3{font:700 26px Georgia,serif!important;color:#0b3054!important}
+#app main .historyAside svg{width:100%;max-width:480px;height:auto}
+#app main:has(.historyAcademic) .goBack{display:none}
+@media(max-width:760px){#app main .historyAcademic{grid-template-columns:1fr}#app main .historyTimeline article{grid-template-columns:62px minmax(0,1fr);gap:12px}#app main .historyTimeline time{font-size:22px!important}}
 </style></head><body>
 <div id="app"><header><div class="utility"><div class="wrap"><a href="https://upsc.md/">UPSC</a><a href="https://upsc.md/organizare/facultatea-fizica-matematica-ti/">Facultatea FMTI</a><a href="http://orar.upsc.md/">Orar</a><a href="https://simu.upsc.md/">SIMU</a><a href="https://moodle.upsc.md/">Moodle</a></div></div><div class="wrap top"><a class="brand" href="./"><img src="iti.svg" alt=""><span>ITI<small>Catedra Informatică<br>și Tehnologii Informaționale</small></span></a><button id="toggle" aria-label="Deschide meniul" aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><nav id="primary"><a href="./">Acasă</a><a href="?view=despre">Catedra</a><a href="?view=profesori">Profesori</a><a href="?view=studenti">Studenți</a><a href="?view=media">Media</a><a href="?view=noutati">Noutăți</a><a href="?view=tendinte">Istoric</a><a href="?view=contact">Contact</a></nav></div></header><main class="wrap" tabindex="-1" aria-busy="true">
 <noscript><h1>Catedra ITI – Informatică și Tehnologii Informaționale</h1>Activează JavaScript pentru a vedea conținutul actualizat al catedrei.</noscript>
 </main></div>
 <dialog id="dialog"></dialog><div id="toast" role="status"></div>
-<script src="supabase.js"></script><script src="data.js"></script><script src="common.js?v=compact-footer-3"></script><script src="index.js?v=academic-history-1"></script>
+<script src="supabase.js"></script><script src="data.js"></script><script src="common.js?v=compact-footer-3"></script><script src="index-history-v2.js"></script>
 </body></html>
