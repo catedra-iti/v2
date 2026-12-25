@@ -136,6 +136,15 @@ body :is(.academicReach,.studyPlan,.studyContent) a:hover{color:#1767a3;backgrou
 #app .historyTimeline h3{transition:color .3s}
 #app .historyTimeline article:hover h3{color:#235b91}
 }
+</style><style>
+/* Uniform gallery rows: original photographs remain intact in the viewer. */
+#app .photos{columns:auto!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+#app .photos article{margin:0!important;padding:0!important;min-width:0}
+#app .photos article[hidden]{display:none!important}
+#app .photos .photoTile{display:block;width:100%;aspect-ratio:4/3;height:auto;overflow:hidden;padding:0;border:0;border-radius:12px}
+#app .photos .photoTile img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+@media(max-width:940px){#app .photos{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+@media(max-width:480px){#app .photos{grid-template-columns:1fr}}
 </style></head><body>
 <div id="app"><header><div class="utility"><div class="wrap"><a href="https://upsc.md/">UPSC</a><a href="https://upsc.md/organizare/facultatea-fizica-matematica-ti/">Facultatea FMTI</a><a href="http://orar.upsc.md/">Orar</a><a href="https://simu.upsc.md/">SIMU</a><a href="https://moodle.upsc.md/">Moodle</a></div></div><div class="wrap top"><a class="brand" href="./"><img src="iti.svg" alt=""><span>ITI<small>Catedra Informatică<br>și Tehnologii Informaționale</small></span></a><button id="toggle" aria-label="Deschide meniul" aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><nav id="primary"><a href="./">Acasă</a><a href="?view=despre">Catedra</a><a href="?view=profesori">Profesori</a><a href="?view=studenti">Studenți</a><a href="?view=media">Media</a><a href="?view=noutati">Noutăți</a><a href="?view=tendinte">Istoric</a><a href="?view=contact">Contact</a></nav></div></header><main class="wrap" tabindex="-1" aria-busy="true">
 <noscript><h1>Catedra ITI – Informatică și Tehnologii Informaționale</h1>Activează JavaScript pentru a vedea conținutul actualizat al catedrei.</noscript>
