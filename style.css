@@ -694,3 +694,24 @@ header:has(#primary) #toggle{color:#102b50;border-color:#c9d4e1;background:#fff}
 #app main.academicStudents .studyTabs svg,#app main.academicStudents .studyColumns h2 svg{width:32px;height:32px;max-width:32px;flex:0 0 32px}
 #app main.academicStudents .studyColumns h2{background:transparent;border-radius:0;text-align:left}
 #app main.academicStudents .studyArt{width:100%;height:auto;max-width:520px}
+
+/* Academic contact */
+#app main.academicContact{color:#0b3054}
+#app main.academicContact>h1{font:700 clamp(36px,4vw,60px)/1.15 Georgia,serif;border-bottom:2px solid #a6bdcd;padding-bottom:14px;margin-bottom:30px}
+#app .academicReach{display:grid;grid-template-columns: minmax(0, .85fr) minmax(0,1.35fr);gap:32px;align-items:start}
+#app .academicReach>section,#app .academicReach>form{background:transparent;border:0;box-shadow:none;padding:0;margin:0;min-width:0}
+#app .academicReach>form{border-left:1px solid #d5dfe5;padding-left:32px;display:grid;gap:14px}
+#app .academicReach h2{font:700 clamp(26px,2.6vw,40px)/1.2 Georgia,serif;color:#0b3054;background:none;text-align:left;padding:0;margin:0 0 20px}
+#app .academicReach .detail{display:flex;align-items:flex-start;gap:18px;margin:0 0 24px;padding:0;background:none;border:0}
+#app .academicReach .detail svg{width:30px;height:30px;flex:0 0 30px}
+#app .academicReach .detail a,#app .academicReach .detail span,#app .academicReach .detail b{display:block;line-height:1.5}
+#app .academicReach .contactFields{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#app .academicReach label{display:grid;gap:6px;font-weight:600}
+#app .academicReach input,#app .academicReach textarea{width:100%;border:1px solid #aebac4;border-radius:3px;background:white;color:#142b50;padding:10px;box-sizing:border-box}
+#app .academicReach textarea{min-height:110px}
+#app .academicReach .contactSend{display:flex;align-items:center;gap:24px}
+#app .academicReach .contactSend button{display:flex;align-items:center;gap:10px;background:#082e54;color:white;border-radius:3px;padding:12px 20px}
+#app .academicReach .contactSend button svg{width:24px;height:24px}
+#app .academicReach .contactSend>svg{width: min(45%,260px);height:auto}
+#app .academicReach [hidden]{display:none!important}
+@media(max-width:760px){#app .academicReach{grid-template-columns:1fr}#app .academicReach>form{border-left:0;border-top:1px solid #d5dfe5;padding:24px 0 0}#app .academicReach .contactFields{grid-template-columns:1fr}}
