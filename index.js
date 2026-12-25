@@ -5,6 +5,7 @@ function contactData(s){
  return {...s,emails:split(email).flatMap(v=>v.split(/\s+/)).filter(Boolean),phones:split(s.phone)}
 }
  const paths={
+ info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 11v6 M12 7h.01',
  pin:'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0 M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
  phone:'M4 3h4l2 5-3 2c1 3 4 6 7 7l2-3 5 2v4c0 3-8 1-13-4S0 3 4 3Z',
  mail:'M2 5h20v14H2z M2 6l10 8 10-8',
@@ -22,25 +23,25 @@ function contactData(s){
 function footerHTML(s){
  const v=contactData(s)
  const group=(k,links)=>links.length?`<div class="footGroup">${icon(k)}<div>${links.join('')}</div></div>`:''
- const external=(k,href,label)=>`<a href="${href}" target="_blank" rel="noopener">${icon(k)}<span>${esc(label)}</span>${icon('out')}</a>`
+ const external=(k,href,label)=>`<a href="${href}" target="_blank" rel="noopener">${icon(k)}<span>${esc(label)}</span></a>`
  return `<footer class="itiFoot" id="subsol"><div class="wrap">
  <div class="footCols">
- <section><h3>Catedra ITI</h3>
+ <section class="footIdentity"><img src="footer-engraving.svg" alt="Clădirea Universității Pedagogice de Stat Ion Creangă" loading="lazy"><h3>Catedra ITI</h3></section>
+ <section><h3>Contact</h3>
  ${v.address?external('pin','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v.address),v.address):''}
  ${group('phone',v.phones.map(p=>`<a href="tel:${p.replace(/[^\d+]/g,'')}">${esc(p)}</a>`))}
  ${group('mail',v.emails.map(e=>`<a href="mailto:${esc(e)}">${esc(e)}</a>`))}
- ${v.hours?group('clock',[`<span class="text"${fontStyle(v,"hours")}>${esc(v.hours)}</span>`]):''}</section>
+ </section>
  <section><h3>Universitate</h3>
  ${external('school','https://upsc.md/','UPSC „Ion Creangă”')}
- ${external('book','https://upsc.md/organizare/facultatea-fizica-matematica-ti/',s.faculty||'Facultatea FMTI')}
- <a href="?view=despre">${icon('cap')}Despre catedră</a></section>
+ ${external('book','https://upsc.md/organizare/facultatea-fizica-matematica-ti/','Facultatea de Fizică, Matematică și Tehnologii Informaționale')}
+ <a href="?view=despre">${icon('info')}Despre catedră</a></section>
  <section><h3>Resurse</h3>
  <a href="?view=studenti">${icon('cap')}Studenți</a>
  <a href="?view=media">${icon('img')}Galerie foto și video</a>
  <a href="?view=contact">${icon('chat')}Contact</a>
  ${v.url&&url(v.url)!=='#'?external('fb',url(v.url),'Facebook'):''}</section></div>
- <div class="footBase"><a href="admin.html">${icon('lock')}Administrare</a>
- </div></div></footer><button type="button" id="goTop" aria-label="Înapoi sus" title="Înapoi sus">${icon('up')}</button>`
+ </div><div class="footBase"><a href="admin.html">${icon('lock')}Administrare</a><a href="#app" id="footerTop">Sus ↑</a></div></footer><button type="button" id="goTop" aria-label="Înapoi sus" title="Înapoi sus">${icon('up')}</button>`
 }
 function contactBlock(s){
  const v=contactData(s)
@@ -226,6 +227,7 @@ function render(){
  main.removeAttribute('aria-busy')
  if(!$('footer')){
    app.insertAdjacentHTML('beforeend',footerHTML(s))
+   $('#footerTop').onclick=e=>{e.preventDefault();$('#goTop').click()}
    $('#goTop').onclick=()=>{
      window.scrollTo({top:0,behavior:reducedMotion.matches?'instant':'smooth'})
      $('header .brand').focus({preventScroll:true})
