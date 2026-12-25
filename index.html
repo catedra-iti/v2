@@ -125,6 +125,17 @@ body :is(.academicReach,.studyPlan,.studyContent) a:hover{color:#1767a3;backgrou
 #app main .historyAside svg{width:100%;max-width:480px;height:auto}
 #app main:has(.historyAcademic) .goBack{display:none}
 @media(max-width:760px){#app main .historyAcademic{grid-template-columns:1fr}#app main .historyTimeline article{grid-template-columns:62px minmax(0,1fr);gap:12px}#app main .historyTimeline time{font-size:22px!important}}
+</style><style>
+@media(prefers-reduced-motion:no-preference){
+@supports(animation-timeline:view()){
+#app .historyTimeline article,#app .historyResearch article{animation:historyReveal linear both;animation-timeline:view();animation-range:entry 0% entry 65%}
+@keyframes historyReveal{from{opacity:.25;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+}
+#app .historyTimeline article>div:before{transition:background-color .3s,box-shadow .3s,transform .3s}
+#app .historyTimeline article:hover>div:before{background:#548ab0;box-shadow:0 0 0 5px #548ab022;transform:scale(1.12)}
+#app .historyTimeline h3{transition:color .3s}
+#app .historyTimeline article:hover h3{color:#235b91}
+}
 </style></head><body>
 <div id="app"><header><div class="utility"><div class="wrap"><a href="https://upsc.md/">UPSC</a><a href="https://upsc.md/organizare/facultatea-fizica-matematica-ti/">Facultatea FMTI</a><a href="http://orar.upsc.md/">Orar</a><a href="https://simu.upsc.md/">SIMU</a><a href="https://moodle.upsc.md/">Moodle</a></div></div><div class="wrap top"><a class="brand" href="./"><img src="iti.svg" alt=""><span>ITI<small>Catedra Informatică<br>și Tehnologii Informaționale</small></span></a><button id="toggle" aria-label="Deschide meniul" aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><nav id="primary"><a href="./">Acasă</a><a href="?view=despre">Catedra</a><a href="?view=profesori">Profesori</a><a href="?view=studenti">Studenți</a><a href="?view=media">Media</a><a href="?view=noutati">Noutăți</a><a href="?view=tendinte">Istoric</a><a href="?view=contact">Contact</a></nav></div></header><main class="wrap" tabindex="-1" aria-busy="true">
 <noscript><h1>Catedra ITI – Informatică și Tehnologii Informaționale</h1>Activează JavaScript pentru a vedea conținutul actualizat al catedrei.</noscript>
