@@ -360,10 +360,13 @@ function setupHeader(){
  tools.className='academicTools'
  tools.innerHTML='<a href="https://upsc.md/">↗ UPSC</a><a href="https://upsc.md/organizare/facultatea-fizica-matematica-ti/">↗ FMTI</a><button type="button" class="academicSearch">⌕ Caută</button>'
  bar.insertBefore(tools,toggle)
- tools.querySelector('button').onclick=()=>{
-   const term=prompt('Caută pe site-ul catedrei:')
-   if(term?.trim())location.href='https://www.google.com/search?q='+encodeURIComponent('site:'+location.hostname+' '+term.trim())
- }
+ const openSearch=setupSiteSearch()
+ tools.querySelector('button').onclick=openSearch
+ tools.querySelector('button').setAttribute('aria-haspopup','dialog')
+ const mobileSearch=document.createElement('button')
+ mobileSearch.type='button';mobileSearch.className='mobileSiteSearch';mobileSearch.setAttribute('aria-label','Caută pe site');mobileSearch.textContent='⌕'
+ mobileSearch.onclick=openSearch
+ bar.insertBefore(mobileSearch,toggle)
  const order=['home','despre','profesori','studenti','noutati','media','contact','tendinte']
  for(const key of order){const item=[...primary.querySelectorAll(':scope > a')].find(a=>(new URL(a.href).searchParams.get('view')||'home')===key);if(item)primary.append(item)}
 
@@ -474,4 +477,46 @@ function studentAcademic(){
  const rows=items=>items.map(v=>'<details class="studyRow"><summary>'+esc(v.title)+'</summary><div class="studyContent">'+(richText(v,'text')||content(v.text,fontStyle(v,'text')))+'</div></details>').join('')
  const art='<svg class="studyArt" width="420" height="160" viewBox="0 0 420 160" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><g transform="translate(8 4)"><path d="M80 10h147q6 0 5 7l-21 97H57L77 15q1-5 3-5Z M84 17h140l-19 90H65Z M57 114l-47 24q-5 4 4 6l158 5 39-35M10 138l162 5 39-29M76 120l113 1-18 12-117-2zM110 135l32 1-6 5-34-1zM125 49l-17 13 17 12M151 43l-15 38M163 49l17 13-17 12"/><path d="M260 64q-12 0-12 14t12 15l122-4 9-7-8-5 7-9-115-9zM260 64q-9 13 0 29M270 67l112 3M269 88l112-5M255 94q-12 0-12 15t12 16l133-4 9-8-8-6 7-10-130-5zM255 94q-9 15 0 31M267 99l119 1M265 119l121-5M250 126q-10 0-10 10t10 12l135-3 10-8-10-10zM250 126q-7 12 0 22M260 130l124 1M260 143l125-4"/><g opacity=".28"><path d="M84 24l-12 55M89 24l-14 67M94 24l-16 76M207 34l-13 64M212 30l-14 70M217 25l-15 75M19 151h380M32 155h330"/></g></g></svg>'
  return '<div class="studyTabs" role="tablist" aria-label="Studii"><button role="tab" aria-selected="true" aria-controls="studyPrograms">'+book+'Programe de studii</button><button role="tab" aria-selected="false" aria-controls="studyPlans" tabindex="-1">'+file+'Planuri de studii</button></div><section id="studyPrograms" role="tabpanel" class="studyColumns"><div><h2>'+cap+'Licență</h2>'+rows(programs.filter(v=>!master(v)))+'</div><div><h2>'+diploma+'Master</h2>'+rows(programs.filter(master))+art+'</div></section><section id="studyPlans" role="tabpanel" hidden>'+block('plans',v=>'<div class="studyPlan">'+link(v.file,v.category+' · '+v.title)+'</div>')+'</section><section class="studyExtras">'+title('Premianții olimpiadelor')+grid('awards',v=>'<a href="'+url(v.photo)+'">'+pic(v.photo,v.title)+esc(v.title)+'</a>')+title('Activități și repere')+block('students',olympiad)+'</section>'
+}
+
+function setupSiteSearch(){
+ const dialog=document.createElement('dialog')
+ dialog.id='siteSearchDialog'
+ dialog.setAttribute('aria-labelledby','siteSearchTitle')
+ const glyph=(d)=>'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>'
+ const magnify=glyph('M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0m-2 5 7 7')
+ const arrow=glyph('M3 12h17m-7-7 7 7-7 7')
+ const file=glyph('M5 2h9l5 5v15H5zM14 2v6h5M8 12h8m-8 4h8')
+ dialog.innerHTML='<div class="siteSearchHead"><h2 id="siteSearchTitle">Caută pe site</h2><button type="button" class="siteSearchClose" aria-label="Închide căutarea">'+glyph('M5 5l14 14M19 5 5 19')+'</button></div><form class="siteSearchForm"><div>'+magnify+'<input type="search" aria-label="Caută pe site" placeholder="Introdu un cuvânt…" autocomplete="off" autofocus></div><button type="submit">Caută</button></form><p class="siteSearchCount" role="status"></p><div class="siteSearchResults"></div>'
+ app.append(dialog)
+ const input=dialog.querySelector('input'),results=dialog.querySelector('.siteSearchResults'),count=dialog.querySelector('.siteSearchCount')
+ const normalize=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+ const entries=()=>{
+ const items=Object.entries(nav).filter(([k])=>k!=='home').map(([k,t])=>({title:t,sub:'Secțiune',href:'?view='+k,ico:icon('info'),body:k==='despre'?'despre catedra':k==='tendinte'?'istoricul catedrei':''}))
+ items.push({title:'Programe de studii',sub:'Studenți',href:'?view=studenti',ico:icon('book')},{title:'Planuri de studii',sub:'Studenți',href:'?view=studenti&tab=plans',ico:file},{title:'Studii de master',sub:'Studenți · Tehnologii informaționale avansate',href:'?view=studenti',ico:icon('cap')})
+ const kinds={people:['profesor','Profesori','school'],news:['noutati','Noutăți','info'],programs:['studenti','Programe de studii','book'],plans:['studenti','Planuri de studii','book'],history:['tendinte','Istoric','clock'],about:['despre','Catedra','info'],media:['media','Media','img'],videos:['media','Media','img'],students:['studenti','Studenți','cap'],awards:['studenti','Studenți','cap']}
+ for(const row of rows){
+ const config=kinds[row.kind];if(!config)continue
+ const v=row.values||{},title=v.name||v.title;if(!title)continue
+ const [route,sub,k]=config
+ const href='?view='+route+(row.kind==='people'?'&id='+encodeURIComponent(row.id):row.kind==='news'?'&article='+encodeURIComponent(row.id):row.kind==='plans'?'&tab=plans':'')
+ items.push({title,sub,href,ico:icon(k),body:[v.role,v.text,v.excerpt,v.category,v.year,v.email].filter(Boolean).join(' ')})
+ }
+ return items
+ }
+ function searchNow(){
+ const term=normalize(input.value).trim(),words=term.split(/\s+/).filter(Boolean)
+ if(!words.length){count.textContent='Introdu un termen pentru a căuta în conținutul site-ului.';results.replaceChildren();return}
+ const matches=entries().map(e=>({...e,rank:normalize(e.title).includes(term)?0:1})).filter(e=>words.every(w=>normalize([e.title,e.sub,e.body].join(' ')).includes(w))).sort((a,b)=>a.rank-b.rank)
+ count.textContent=matches.length+' '+(matches.length===1?'rezultat':'rezultate')
+ results.innerHTML=matches.slice(0,100).map(e=>'<a href="'+e.href+'">'+e.ico+'<span><strong>'+esc(e.title)+'</strong><small>'+esc(e.sub)+'</small></span>'+arrow+'</a>').join('')
+ if(matches.length>100)count.textContent+=' · primele 100 afișate'
+ if(!matches.length)results.textContent='Nu am găsit rezultate. Încearcă alt termen.'
+ }
+ dialog.querySelector('form').onsubmit=e=>{e.preventDefault();searchNow()}
+ input.oninput=searchNow
+ dialog.querySelector('.siteSearchClose').onclick=()=>dialog.close()
+ results.onclick=e=>{if(e.target.closest('a'))dialog.close()}
+ dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}})
+ return ()=>{if(!dialog.open){dialog.showModal();searchNow();input.focus()}}
 }
