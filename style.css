@@ -733,3 +733,19 @@ header #primary>a:hover{background:#ffffff12}
 .adminPage .metrics button{border-radius:18px!important}
 @media(max-width:760px){body button:not(.thumb):not(.photoTile):not(.ql-toolbar button){min-height:44px}}
 @media(prefers-reduced-motion:reduce){body button,body a.button,body a.btn{transition:none!important;transform:none!important}}
+
+/* Apple-inspired links: subtle interaction, preserve inline reading flow */
+body a{ -webkit-tap-highlight-color:transparent; text-underline-offset:4px; transition:color .22s ease,background-color .24s ease,box-shadow .24s ease,transform .24s ease; }
+body a:focus-visible{outline:3px solid #80b9ee;outline-offset:3px;border-radius:8px}
+body a:not(.brand):not(:has(img)):hover{text-decoration-thickness:1px}
+body :is(#primary,#drawer nav,.academicTools,.upscLinks,.itiFoot) a:not(.brand):not(:has(img)){border-radius:999px;padding:6px 12px}
+body :is(.academicTools,.upscLinks,.itiFoot) a:not(.brand):not(:has(img)):hover{background:#eaf0f7;color:#0b3054;text-decoration:none}
+body :is(#primary,#drawer nav) a:hover{background:#ffffff18;text-decoration:none}
+body #primary>a[aria-current]{border-radius:12px 12px 0 0}
+body :is(.hero a,.goBack,.deptLinks a,.identity .link,a.button,a.btn,.adminPage .top a){border-radius:999px;padding:7px 14px;display:inline-flex;align-items:center;gap:6px}
+body .hero a:hover{background:#ffffff18;text-decoration:none}
+body :is(.goBack,.deptLinks a,.identity .link,.adminPage .top a):hover{background:#eaf0f7;color:#0b3054;text-decoration:none}
+body :is(.academicReach,.studyPlan,.studyContent) a{border-radius:7px;text-decoration:underline;text-decoration-color:#a6bdcd}
+body :is(.academicReach,.studyPlan,.studyContent) a:hover{color:#1767a3;background:#eef5fb}
+@media(prefers-reduced-motion:no-preference){body :is(#primary,#drawer nav,.academicTools,.itiFoot,.deptLinks) a:active{transform:scale(.97)}}
+@media(prefers-reduced-motion:reduce){body a{transition:none!important;transform:none!important}}
