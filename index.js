@@ -146,7 +146,7 @@ function body(s){
  case 'profesori':return search()+grid('people',(v,id)=>`<article class="person"><a class="portrait" href="?view=profesor&id=${id}">${portrait(v)}</a><h3>${a('profesor&id='+id,v.name)}</h3>${content(v.role)}${v.email?`<a class="staffEmail" href="mailto:${esc(v.email)}">${icon("mail")}${esc(v.email)}</a>`:""}</article>`)
  case 'despre':return department(s)
  case 'tendinte':return block('history',v=>`<article><time>${esc(v.year)}</time><h3>${esc(v.title)}</h3>${(richText(v,'text')||content(v.text,fontStyle(v,'text')))}</article>`)
- case 'studenti':return title('Programe de studii')+block('programs',v=>`<details><summary>${esc(v.title)}</summary>${(richText(v,'text')||content(v.text,fontStyle(v,'text')))}</details>`)+title('Planuri de studii')+block('plans',v=>link(v.file,v.category+' · '+v.title))+title('Premianții olimpiadelor')+grid('awards',v=>`<a href="${url(v.photo)}">${pic(v.photo,v.title)}${esc(v.title)}</a>`)+title('Activități și repere')+block('students',olympiad)
+ case 'studenti':return studentAcademic()
  case 'media':return title('Materiale video și resurse')+block('videos',v=>link(v.url,v.title))+title('Galerie foto')+gallery()
  case 'noutati':return (n?`<h1>${esc(n.title)}</h1><time>${esc(n.displayDate||n.dateIso)}</time>${(richText(n,'content')||content(n.content,fontStyle(n,'content')))}<div class="grid">${[...new Set([n.photo,...n.photos||[]])].filter(Boolean).map(u=>`<a href="${url(u)}">${pic(u)}</a>`).join('')}</div>`:'')+title('Arhiva noutăților')+search()+grid('news',news)
  case 'contact':return `<div class="columns reach"><section><h2>Date de contact</h2>${contactBlock(s)}</section><form id="contact"><label hidden aria-hidden="true">Website<input tabindex="-1" id="fax-site" autocomplete="off"></label>${title('Scrie catedrei')}<label>Nume<input autocomplete="name" placeholder="Nume și prenume" name="name" required maxlength="120"></label><label>E-mail<input type="email" autocomplete="email" placeholder="nume@exemplu.md" name="email" required maxlength="254"></label><label>Mesaj<textarea placeholder="Cu ce te putem ajuta?" name="message" required maxlength="4000"></textarea></label><button>${icon("mail")} Trimite mesajul</button><p role="status"></p></form></div>`
@@ -223,6 +223,13 @@ function render(){
      history.replaceState(null,'',target)
      navigate()
    }
+ }
+ main.classList.toggle('academicStudents',page==='studenti')
+ if(page==='studenti'){
+   const tabs=[...main.querySelectorAll('.studyTabs button')]
+   const activate=tab=>{tabs.forEach(b=>{const selected=b===tab;b.setAttribute('aria-selected',String(selected));b.tabIndex=selected?0:-1;main.querySelector('#'+b.getAttribute('aria-controls')).hidden=!selected})}
+   tabs.forEach((b,i)=>{b.onclick=()=>activate(b);b.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const next=tabs[e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length];activate(next);next.focus()}}})
+   if(query.get('tab')==='plans')activate(tabs[1])
  }
  main.removeAttribute('aria-busy')
  if(!$('footer')){
@@ -454,3 +461,16 @@ function bindDepartment(){
 }
 
 
+
+function studentAcademic(){
+ const programs=list('programs').map(r=>r.values)
+ const master=v=>/master|avansate|ciclul\s*(ii|2)\b/i.test([v.title,v.category,v.level].join(' '))
+ const draw=(path)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>'
+ const book=draw('M12 5v15M12 5C8 2 4 3 2 4v15c4-2 7-1 10 1 3-2 6-3 10-1V4c-4-2-7-1-10 1Z')
+ const file=draw('M5 2h9l5 5v15H5zM14 2v6h5M8 12h8M8 16h8')
+ const cap=draw('M1 8l11-5 11 5-11 5zM5 10v7c4 4 10 4 14 0v-7M23 8v9')
+ const diploma=draw('M3 9l15-6c4-1 6 5 3 7L6 16M3 9c-4 2-1 9 3 7s1-9-3-7M12 12l3 9 2-4 4 1-4-8')
+ const rows=items=>items.map(v=>'<details class="studyRow"><summary>'+esc(v.title)+'</summary><div class="studyContent">'+(richText(v,'text')||content(v.text,fontStyle(v,'text')))+'</div></details>').join('')
+ const art='<svg class="studyArt" viewBox="0 0 420 160" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><g transform="translate(8 4)"><path d="M80 10h147q6 0 5 7l-21 97H57L77 15q1-5 3-5Z M84 17h140l-19 90H65Z M57 114l-47 24q-5 4 4 6l158 5 39-35M10 138l162 5 39-29M76 120l113 1-18 12-117-2zM110 135l32 1-6 5-34-1zM125 49l-17 13 17 12M151 43l-15 38M163 49l17 13-17 12"/><path d="M260 64q-12 0-12 14t12 15l122-4 9-7-8-5 7-9-115-9zM260 64q-9 13 0 29M270 67l112 3M269 88l112-5M255 94q-12 0-12 15t12 16l133-4 9-8-8-6 7-10-130-5zM255 94q-9 15 0 31M267 99l119 1M265 119l121-5M250 126q-10 0-10 10t10 12l135-3 10-8-10-10zM250 126q-7 12 0 22M260 130l124 1M260 143l125-4"/><g opacity=".28"><path d="M84 24l-12 55M89 24l-14 67M94 24l-16 76M207 34l-13 64M212 30l-14 70M217 25l-15 75M19 151h380M32 155h330"/></g></g></svg>'
+ return '<div class="studyTabs" role="tablist" aria-label="Studii"><button role="tab" aria-selected="true" aria-controls="studyPrograms">'+book+'Programe de studii</button><button role="tab" aria-selected="false" aria-controls="studyPlans" tabindex="-1">'+file+'Planuri de studii</button></div><section id="studyPrograms" role="tabpanel" class="studyColumns"><div><h2>'+cap+'Licență</h2>'+rows(programs.filter(v=>!master(v)))+'</div><div><h2>'+diploma+'Master</h2>'+rows(programs.filter(master))+art+'</div></section><section id="studyPlans" role="tabpanel" hidden>'+block('plans',v=>'<div class="studyPlan">'+link(v.file,v.category+' · '+v.title)+'</div>')+'</section><section class="studyExtras">'+title('Premianții olimpiadelor')+grid('awards',v=>'<a href="'+url(v.photo)+'">'+pic(v.photo,v.title)+esc(v.title)+'</a>')+title('Activități și repere')+block('students',olympiad)+'</section>'
+}
