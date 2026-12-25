@@ -658,3 +658,9 @@ header:has(#primary) #toggle{color:#102b50;border-color:#c9d4e1;background:#fff}
  .hero>div{padding:clamp(22px,3.4vw,60px);font-size:clamp(14px,1.05vw,19px)}
  .hero h1{font-size:clamp(24px,2.12vw,39px);margin:14px 0 17px}
 }
+
+/* Taller rotating photo banner, retain compact masthead */
+@media(min-width:1021px){
+ .hero{min-height:clamp(320px,24vw,510px)}
+ .hero>img{height:clamp(320px,24vw,510px)}
+}
