@@ -686,3 +686,11 @@ header:has(#primary) #toggle{color:#102b50;border-color:#c9d4e1;background:#fff}
 .studyExtras{margin-top:48px}
 .academicStudents [hidden]{display:none!important}
 @media(max-width:700px){.studyColumns{grid-template-columns:1fr;gap:30px}.studyTabs{gap:12px;margin-bottom:24px}.studyTabs button{font-size:17px;gap:6px}.studyArt{max-width:320px;margin-top:20px}}
+
+/* Explicit student layout overrides */
+#app main.academicStudents .studyTabs{display:flex;align-items:stretch}
+#app main.academicStudents .studyTabs button{display:flex;align-items:center;background:transparent;color:#526477;border-radius:0;box-shadow:none}
+#app main.academicStudents .studyTabs button[aria-selected=true]{color:#0b3054;border-bottom:3px solid #1599d0}
+#app main.academicStudents .studyTabs svg,#app main.academicStudents .studyColumns h2 svg{width:32px;height:32px;max-width:32px;flex:0 0 32px}
+#app main.academicStudents .studyColumns h2{background:transparent;border-radius:0;text-align:left}
+#app main.academicStudents .studyArt{width:100%;height:auto;max-width:520px}
