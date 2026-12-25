@@ -749,3 +749,13 @@ body :is(.academicReach,.studyPlan,.studyContent) a{border-radius:7px;text-decor
 body :is(.academicReach,.studyPlan,.studyContent) a:hover{color:#1767a3;background:#eef5fb}
 @media(prefers-reduced-motion:no-preference){body :is(#primary,#drawer nav,.academicTools,.itiFoot,.deptLinks) a:active{transform:scale(.97)}}
 @media(prefers-reduced-motion:reduce){body a{transition:none!important;transform:none!important}}
+
+/* Footer-inspired academic links, not pill buttons */
+body a:not(.brand):not(.button):not(.btn):not(.goBack):not(:has(img)){border-radius:0!important;background:transparent!important;box-shadow:none!important;text-decoration:none;transition:color .24s ease,text-decoration-color .24s ease,transform .24s ease}
+body main a:not(.button):not(.btn):not(.goBack):not(:has(img)),body .academicTools a,body .itiFoot .footCols a,body .upscLinks a{color:#102e52;padding:0}
+body a:not(.brand):not(.button):not(.btn):not(.goBack):not(:has(img)):hover{color:#235b91;text-decoration:underline;text-underline-offset:4px}
+body #primary>a,body #drawer nav a,body .hero a,body .itiFoot .footBase a{color:white}
+body #primary>a:hover,body #drawer nav a:hover,body .hero a:hover,body .itiFoot .footBase a:hover{color:#b8e1ff}
+body :is(main,.academicTools,.itiFoot,.upscLinks) a:not(.button):not(.btn):not(.goBack)>svg{width:20px;height:20px;flex:none;stroke-width:1.45}
+body .itiFoot .footCols a{padding:0}
+@media(prefers-reduced-motion:no-preference){body :is(.academicTools,.itiFoot,.upscLinks) a:not(.brand):hover{transform:translateX(3px)}}
