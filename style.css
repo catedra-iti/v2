@@ -630,3 +630,17 @@ header:has(#primary) #toggle{color:#102b50;border-color:#c9d4e1;background:#fff}
  #app>main.wrap:has(>.hero)>:not(.hero){width:85%;margin-inline:auto}
 }
 @media(max-width:1020px){header:has(#primary) .brand{font-size:clamp(14px,2.8vw,22px)}}
+
+/* Compact academic desktop layout: approximately 15% smaller */
+@media(min-width:1021px){
+ header:has(#primary) .brand{padding-block:10px;font-size:clamp(19px,1.7vw,31px);gap:15px}
+ header:has(#primary) .brand img{width:clamp(65px,6.8vw,111px);height:clamp(54px,5.1vw,85px)}
+ .academicTools{font-size:clamp(14px,1.08vw,18px);gap:clamp(14px,2.1vw,38px)}
+ header:has(#primary) #primary{padding-block:9px}
+ #primary>a{font-size:clamp(14px,1.2vw,20px)}
+ #app>main.wrap:has(>.hero){padding-top:17px}
+ .hero{min-height:clamp(272px,20.4vw,434px)}
+ .hero>img{height:clamp(272px,20.4vw,434px)}
+ .hero>div{padding:clamp(25px,3.9vw,70px);font-size:clamp(15px,1.19vw,21px)}
+ .hero h1{font-size:clamp(27px,2.42vw,44px);margin:17px 0 20px}
+}
