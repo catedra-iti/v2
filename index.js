@@ -47,7 +47,7 @@ function contactBlock(s){
  const v=contactData(s)
  const row=(key,label,html)=>html?'<div class="detail">'+icon(key)+'<div><b>'+label+'</b>'+html+'</div></div>':''
  const anchor=(href,label,external=false)=>'<a href="'+href+'"'+(external?' target="_blank" rel="noopener"':'')+'>'+esc(label)+'</a>'
- return row('pin','Adresă',v.address?anchor('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v.address),v.address,true)+'<small>Deschide în Google Maps ↗</small>':'')+
+ return row('pin','UPSC · Blocul 7',v.address?'<span>'+esc(v.address)+'</span>'+anchor('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v.address),'Deschide în Google Maps ↗',true):'')+
  row('phone','Telefon',v.phones.map(p=>anchor('tel:'+p.replace(/[^0-9+]/g,''),p)).join(''))+
  row('mail','E-mail',v.emails.map(e=>anchor('mailto:'+esc(e),e)).join(''))+
  row('clock','Program',v.hours?(richText(v,'hours')||content(v.hours,fontStyle(v,'hours'))):'')+
@@ -149,7 +149,7 @@ function body(s){
  case 'studenti':return studentAcademic()
  case 'media':return title('Materiale video și resurse')+block('videos',v=>link(v.url,v.title))+title('Galerie foto')+gallery()
  case 'noutati':return (n?`<h1>${esc(n.title)}</h1><time>${esc(n.displayDate||n.dateIso)}</time>${(richText(n,'content')||content(n.content,fontStyle(n,'content')))}<div class="grid">${[...new Set([n.photo,...n.photos||[]])].filter(Boolean).map(u=>`<a href="${url(u)}">${pic(u)}</a>`).join('')}</div>`:'')+title('Arhiva noutăților')+search()+grid('news',news)
- case 'contact':return `<div class="columns reach"><section><h2>Date de contact</h2>${contactBlock(s)}</section><form id="contact"><label hidden aria-hidden="true">Website<input tabindex="-1" id="fax-site" autocomplete="off"></label>${title('Scrie catedrei')}<label>Nume<input autocomplete="name" placeholder="Nume și prenume" name="name" required maxlength="120"></label><label>E-mail<input type="email" autocomplete="email" placeholder="nume@exemplu.md" name="email" required maxlength="254"></label><label>Mesaj<textarea placeholder="Cu ce te putem ajuta?" name="message" required maxlength="4000"></textarea></label><button>${icon("mail")} Trimite mesajul</button><p role="status"></p></form></div>`
+ case 'contact':return `<div class="academicReach"><section><h2>Date de contact</h2>${contactBlock(s)}</section><form id="contact"><label hidden aria-hidden="true">Website<input tabindex="-1" id="fax-site" autocomplete="off"></label><h2>Scrie catedrei</h2><div class="contactFields"><label>Nume și prenume<input autocomplete="name" placeholder="Nume și prenume" name="name" required maxlength="120"></label><label>E-mail<input type="email" autocomplete="email" placeholder="nume@exemplu.md" name="email" required maxlength="254"></label></div><label>Subiect<input name="subject" required maxlength="150"></label><label>Mesaj<textarea placeholder="Cu ce te putem ajuta?" name="message" required maxlength="4000"></textarea></label><div class="contactSend"><button type="submit">${icon("mail")} Trimite mesajul</button><svg width="260" height="54" viewBox="0 0 260 54" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path stroke-dasharray="3 5" d="M2 48Q35 20 65 39T120 35Q145 4 126 12T145 44Q180 55 218 29"/><path d="M211 19L258 2 235 38 227 26 218 34 219 24Z M219 24L258 2 227 26"/></svg></div><p role="status"></p></form></div>`
  default:return `<section class="hero">${pic(s.photo,'Colectivul catedrei ITI').replace('loading="lazy"','fetchpriority="high"')}<div>${esc(s.faculty)}<h1>${esc(s.title)}</h1>${a('despre','Despre catedră »')}</div></section><div class="board"><section>${title('Evenimente')}<div class="grid">${list('news').slice(0,3).map(r=>news(r.values,r.id)).join('')}</div>${a('noutati','Toate noutățile »')}</section><section>${title('Anunțuri')}${list('students').slice(0,1).map(r=>a('studenti',r.values.title)).join('')}${a('studenti','Planuri de studii')}${a('profesori','Cadre didactice')}${link(s.file,'Buletin informativ')}</section></div>${title('Partenerii catedrei')}${partnerList()}${title('Catedra ITI în cifre')}<div class="facts">${block('stats',v=>`<div><strong>${esc(v.value)}</strong>${esc(v.title)}</div>`)}</div>`
  }
 }
@@ -225,6 +225,7 @@ function render(){
    }
  }
  main.classList.toggle('academicStudents',page==='studenti')
+ main.classList.toggle('academicContact',page==='contact')
  if(page==='studenti'){
    const tabs=[...main.querySelectorAll('.studyTabs button')]
    const activate=tab=>{tabs.forEach(b=>{const selected=b===tab;b.setAttribute('aria-selected',String(selected));b.tabIndex=selected?0:-1;main.querySelector('#'+b.getAttribute('aria-controls')).hidden=!selected})}
@@ -259,7 +260,7 @@ function render(){
  setupPartners(signal)
  if($('#drawer')?.open)$('#drawer').close()
  if($('#search'))$('#search').oninput=e=>document.querySelectorAll('main article').forEach(el=>el.hidden=!el.textContent.toLowerCase().includes(e.target.value.toLowerCase()))
- if($('#contact'))$('#contact').onsubmit=e=>{e.preventDefault();let f=e.target;if(f.querySelector("#fax-site").value)return;run(e.submitter,async()=>{if(Date.now()-Number(sessionStorage.getItem("iti-sent")||0)<30000)throw Error("Așteaptă 30 de secunde înainte de a trimite alt mesaj.");await check(db.from('iti_messages').insert(Object.fromEntries(new FormData(f))));sessionStorage.setItem("iti-sent",String(Date.now()));f.reset();f.querySelector('p').textContent='Mesajul a fost trimis catedrei.'})}
+ if($('#contact'))$('#contact').onsubmit=e=>{e.preventDefault();let f=e.target;if(f.querySelector("#fax-site").value)return;run(e.submitter,async()=>{if(Date.now()-Number(sessionStorage.getItem("iti-sent")||0)<30000)throw Error("Așteaptă 30 de secunde înainte de a trimite alt mesaj.");const data=Object.fromEntries(new FormData(f));data.message='Subiect: '+data.subject+'\n\n'+data.message;delete data.subject;if(data.message.length>4000)throw Error('Mesajul și subiectul trebuie să aibă împreună cel mult 4000 de caractere.');await check(db.from('iti_messages').insert(data));sessionStorage.setItem("iti-sent",String(Date.now()));f.reset();f.querySelector('p').textContent='Mesajul a fost trimis catedrei.'})}
  if($('.hero img')){
    const photos=[...new Set([s.photo,...list('media').filter(r=>r.values.category==='Catedra ITI').map(r=>r.values.photo)].filter(Boolean))]
    const image=$('.hero img')
