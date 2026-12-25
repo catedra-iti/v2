@@ -346,6 +346,19 @@ function setupPartners(signal){
 }
 function setupHeader(){
  const top=$('header'),toggle=$('#toggle'),drawer=document.createElement('dialog')
+ const primary=$('#primary'), bar=top.querySelector('.top')
+ bar.querySelector('.brand span').innerHTML='Catedra de Informatică și<br>Tehnologii Informaționale'
+ const tools=document.createElement('div')
+ tools.className='academicTools'
+ tools.innerHTML='<a href="https://upsc.md/">↗ UPSC</a><a href="https://upsc.md/organizare/facultatea-fizica-matematica-ti/">↗ FMTI</a><button type="button" class="academicSearch">⌕ Caută</button>'
+ bar.insertBefore(tools,toggle)
+ tools.querySelector('button').onclick=()=>{
+   const term=prompt('Caută pe site-ul catedrei:')
+   if(term?.trim())location.href='https://www.google.com/search?q='+encodeURIComponent('site:'+location.hostname+' '+term.trim())
+ }
+ const order=['home','despre','profesori','studenti','noutati','media','contact','tendinte']
+ for(const key of order){const item=[...primary.querySelectorAll(':scope > a')].find(a=>(new URL(a.href).searchParams.get('view')||'home')===key);if(item)primary.append(item)}
+
  drawer.id='drawer'
  drawer.setAttribute('aria-label','Meniul principal')
  drawer.innerHTML='<div class="drawerHead"><a class="brand" href="./"><img src="iti.svg" alt=""><span>ITI<small>Catedra Informatică<br>și Tehnologii Informaționale</small></span></a><button aria-label="Închide meniul" autofocus>×</button></div><nav aria-label="Navigare mobilă"></nav><div class="drawerUtils"></div>'
