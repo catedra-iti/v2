@@ -145,10 +145,31 @@ body :is(.academicReach,.studyPlan,.studyContent) a:hover{color:#1767a3;backgrou
 #app .photos .photoTile img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
 @media(max-width:940px){#app .photos{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 @media(max-width:480px){#app .photos{grid-template-columns:1fr}}
+</style><style>
+main:has(.staffSearch){position:relative}
+main:has(.staffSearch)>h1{font:700 clamp(32px,3.5vw,48px)/1.2 Georgia,serif;color:#0b3054;border-bottom:1px solid #8eacbf;padding:0 0 20px;margin:16px 0 28px}
+main .staffSearch{display:flex;align-items:center;gap:10px;border-bottom:1px solid #8eacbf;margin:0 0 24px;color:#0b3054}
+main .staffSearch svg{width:23px;height:23px;flex:none}
+main .staffSearch #search{border:0!important;background:transparent!important;box-shadow:none;margin:0;padding:8px 0;border-radius:0;min-width:0;width:100%}
+main .grid:has(.person){display:grid;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:32px;align-items:stretch}
+main .grid article.person{background:white!important;border:0!important;border-radius:0!important;box-shadow:none!important;text-align:left;align-items:stretch;padding:0 8px 18px;transform:none}
+main .person .portrait{width:100%;display:block}
+main .person .portraitFrame{width:100%;max-width:220px;aspect-ratio:  12/13;border:0;border-radius:0;box-shadow:none;margin:0 auto 12px}
+main .person .portrait>img{width:100%;max-width:220px;height:auto;aspect-ratio:12/13;border:0;border-radius:0;box-shadow:none;margin:auto;object-fit:cover}
+main .person h3{font:700 clamp(20px,1.9vw,28px)/1.2 Georgia,serif;color:#0b3054;margin:10px 0 8px}
+main .person h3 a{color:inherit;text-decoration:none}
+main .person .text{font-size:15px;line-height:1.5;color:#24384a;margin:0 0 16px}
+main .person .staffEmail{border-top:1px solid #a6bdcd;border-radius:0;padding:12px 0 0;margin-top:auto;min-height:0;font-size:14px;overflow-wrap:anywhere;color:#0b3054;text-decoration:underline;gap:8px}
+main .person .staffEmail:hover{background:transparent;color:#1767a3;text-decoration:underline}
+main .person .staffEmail svg{width:20px;height:20px;flex:none}
+main .grid article.person[hidden]{display:none!important}
+@media(min-width:941px){main .staffSearch{position:absolute;right:0;top:48px;width:28%;max-width:310px}main:has(.staffSearch)>h1{padding-right:32%}}
+@media(max-width:940px){main .grid:has(.person){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:24px}}
+@media(max-width:480px){main .grid:has(.person){grid-template-columns:1fr!important;gap:24px}main .person .portraitFrame{max-width:200px;margin-left:0}}
 </style></head><body>
 <div id="app"><header><div class="utility"><div class="wrap"><a href="https://upsc.md/">UPSC</a><a href="https://upsc.md/organizare/facultatea-fizica-matematica-ti/">Facultatea FMTI</a><a href="http://orar.upsc.md/">Orar</a><a href="https://simu.upsc.md/">SIMU</a><a href="https://moodle.upsc.md/">Moodle</a></div></div><div class="wrap top"><a class="brand" href="./"><img src="iti.svg" alt=""><span>ITI<small>Catedra Informatică<br>și Tehnologii Informaționale</small></span></a><button id="toggle" aria-label="Deschide meniul" aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><nav id="primary"><a href="./">Acasă</a><a href="?view=despre">Catedra</a><a href="?view=profesori">Profesori</a><a href="?view=studenti">Studenți</a><a href="?view=media">Media</a><a href="?view=noutati">Noutăți</a><a href="?view=tendinte">Istoric</a><a href="?view=contact">Contact</a></nav></div></header><main class="wrap" tabindex="-1" aria-busy="true">
 <noscript><h1>Catedra ITI – Informatică și Tehnologii Informaționale</h1>Activează JavaScript pentru a vedea conținutul actualizat al catedrei.</noscript>
 </main></div>
 <dialog id="dialog"></dialog><div id="toast" role="status"></div>
-<script src="supabase.js"></script><script src="data.js"></script><script src="common.js?v=compact-footer-3"></script><script src="index-history-v2.js"></script>
+<script src="supabase.js"></script><script src="data.js"></script><script src="common.js?v=compact-footer-3"></script><script src="index-history-v2.js?v=academic-staff-1"></script>
 </body></html>
