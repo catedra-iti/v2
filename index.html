@@ -99,10 +99,26 @@ body :is(.academicReach,.studyPlan,.studyContent) a:hover{color:#1767a3;backgrou
 #app main .academicReach a{display:table;width:fit-content;max-width:100%;padding:3px 10px;margin:2px 0;border-radius:999px;background:#f2f5f9;color:#102e52;text-decoration:none;line-height:1.45;transition:background-color .24s,color .24s,transform .24s}
 #app main .academicReach a:hover{background:#e3edf7;color:#1767a3;text-decoration:none}
 @media(prefers-reduced-motion:no-preference){#app main .academicReach a:active{transform:scale(.97)}}
-</style><style>@media(hover:hover) and (prefers-reduced-motion:no-preference){#app main .academicReach a:hover{transform:scale(1.05);transform-origin:left center}#app main .academicReach a:active{transform:scale(.97)}}</style></head><body>
+</style><style>@media(hover:hover) and (prefers-reduced-motion:no-preference){#app main .academicReach a:hover{transform:scale(1.05);transform-origin:left center}#app main .academicReach a:active{transform:scale(.97)}}</style><style>
+#app main:has(.historyAcademic)>h1{font:700 clamp(32px,3.3vw,48px)/1.2 Georgia,serif;color:#0b3054;border-bottom:1px solid #9eb8cc;padding-bottom:15px}
+#app .historyAcademic{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px;align-items:start;color:#0b3054}
+#app .historyTimeline article{display:grid;grid-template-columns:85px minmax(0,1fr);gap:22px;position:relative;padding:0 0 24px;background:none;border:0;box-shadow:none;margin:0}
+#app .historyTimeline article>div{border-left:2px solid #6b9cbe;padding:0 0 0 22px;position:relative}
+#app .historyTimeline article>div:before{content:'';position:absolute;left:-8px;top:8px;width:12px;height:12px;border:2px solid #548ab0;border-radius:50%;background:white}
+#app .historyTimeline time{font:700 29px Georgia,serif;color:#0b3054;background:none;padding:0}
+#app .historyTimeline h3,#app .historyResearch h3{font:700 24px Georgia,serif;color:#0b3054;margin:0 0 8px}
+#app .historyTimeline p,#app .historyResearch p{font-size:16px;line-height:1.55;margin:0 0 8px;color:#23384c}
+#app .historyAside{background:none;border:0;box-shadow:none;padding:12px 0;text-align:center}
+#app .historyAside svg{width:100%;max-width:420px;height:auto}
+#app .historyAside p{font:italic 15px Georgia,serif;color:#526b80}
+#app .historyResearch{margin-top:30px;border-top:1px solid #9eb8cc;padding-top:20px}
+#app .historyResearch h2{font:700 30px Georgia,serif;background:none;text-align:left;color:#0b3054}
+#app .historyResearch article{background:none;border:0;border-bottom:1px solid #d5dfe5;box-shadow:none;padding:14px 0}
+@media(max-width:760px){#app .historyAcademic{grid-template-columns:1fr;gap:12px}#app .historyTimeline article{grid-template-columns:62px minmax(0,1fr);gap:12px}#app .historyTimeline time{font-size:22px}#app .historyTimeline h3{font-size:21px}}
+</style></head><body>
 <div id="app"><header><div class="utility"><div class="wrap"><a href="https://upsc.md/">UPSC</a><a href="https://upsc.md/organizare/facultatea-fizica-matematica-ti/">Facultatea FMTI</a><a href="http://orar.upsc.md/">Orar</a><a href="https://simu.upsc.md/">SIMU</a><a href="https://moodle.upsc.md/">Moodle</a></div></div><div class="wrap top"><a class="brand" href="./"><img src="iti.svg" alt=""><span>ITI<small>Catedra Informatică<br>și Tehnologii Informaționale</small></span></a><button id="toggle" aria-label="Deschide meniul" aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><nav id="primary"><a href="./">Acasă</a><a href="?view=despre">Catedra</a><a href="?view=profesori">Profesori</a><a href="?view=studenti">Studenți</a><a href="?view=media">Media</a><a href="?view=noutati">Noutăți</a><a href="?view=tendinte">Istoric</a><a href="?view=contact">Contact</a></nav></div></header><main class="wrap" tabindex="-1" aria-busy="true">
 <noscript><h1>Catedra ITI – Informatică și Tehnologii Informaționale</h1>Activează JavaScript pentru a vedea conținutul actualizat al catedrei.</noscript>
 </main></div>
 <dialog id="dialog"></dialog><div id="toast" role="status"></div>
-<script src="supabase.js"></script><script src="data.js"></script><script src="common.js?v=compact-footer-3"></script><script src="index.js?v=academic-contact-4"></script>
+<script src="supabase.js"></script><script src="data.js"></script><script src="common.js?v=compact-footer-3"></script><script src="index.js?v=academic-history-1"></script>
 </body></html>
