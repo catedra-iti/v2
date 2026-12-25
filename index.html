@@ -166,10 +166,30 @@ main .grid article.person[hidden]{display:none!important}
 @media(min-width:941px){main .staffSearch{position:absolute;right:0;top:48px;width:28%;max-width:310px}main:has(.staffSearch)>h1{padding-right:32%}}
 @media(max-width:940px){main .grid:has(.person){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:24px}}
 @media(max-width:480px){main .grid:has(.person){grid-template-columns:1fr!important;gap:24px}main .person .portraitFrame{max-width:200px;margin-left:0}}
+</style><style>
+#siteSearchDialog{width:min(1040px,94vw);max-height:85vh;box-sizing:border-box;padding:32px clamp(20px,5vw,64px);background:#fff;color:#0b3054;border:0;border-radius:18px;box-shadow:0 20px 80px #07133140;overflow:auto}
+#siteSearchDialog::backdrop{background:#07133188;backdrop-filter:blur(5px)}
+#siteSearchDialog .siteSearchHead{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+#siteSearchDialog h2{font:700 clamp(30px,3.6vw,48px)/1.15 Georgia,serif;background:none;padding:0;margin:0;color:#0b3054;text-align:left}
+#siteSearchDialog .siteSearchClose{display:grid;place-items:center;width:40px;height:40px;padding:0;background:transparent;color:#0b3054;border:0;box-shadow:none}
+#siteSearchDialog .siteSearchForm{display:flex;gap:0;margin:0;padding:0;border:0;background:none}
+#siteSearchDialog .siteSearchForm>div{display:flex;align-items:center;gap:12px;flex:1;min-width:0;border:1px solid #8eacbf;border-radius:8px 0 0 8px;padding:0 14px}
+#siteSearchDialog .siteSearchForm>div:focus-within{outline:2px solid #1686d0;outline-offset:-2px}
+#siteSearchDialog .siteSearchForm input{flex:1;width:100%;min-width:0;margin:0;padding:13px 0;font-size:20px;border:0;background:white;outline:0;box-shadow:none}
+#siteSearchDialog .siteSearchForm button{border-radius:0 8px 8px 0!important;background:#082e54;color:white;padding:10px 25px;font-size:18px;margin:0}
+#siteSearchDialog .siteSearchCount{font-size:15px;color:#526477;margin:18px 0 12px}
+#siteSearchDialog .siteSearchResults a{display:grid;grid-template-columns:36px minmax(0,1fr) 24px;align-items:center;gap:18px;padding:15px 12px;border-bottom:1px solid #a6bdcd;border-radius:0;color:#0b3054;text-decoration:none;background:transparent}
+#siteSearchDialog .siteSearchResults a:is(:hover,:focus-visible){background:#e4f2fa}
+#siteSearchDialog .siteSearchResults a>svg:first-child{width:32px;height:32px}
+#siteSearchDialog .siteSearchResults strong{display:block;font:700 clamp(20px,2vw,27px)/1.2 Georgia,serif}
+#siteSearchDialog .siteSearchResults small{display:block;font-size:15px;color:#526477;margin-top:5px}
+header .mobileSiteSearch{display:none}
+@media(max-width:1020px){header .mobileSiteSearch{display:inline-grid;place-items:center;background:transparent;color:#0b3054;border:0;font-size:27px;padding:4px 10px}}
+@media(max-width:480px){#siteSearchDialog{padding:22px 16px}#siteSearchDialog .siteSearchForm button{padding:8px 12px;font-size:15px}#siteSearchDialog .siteSearchForm input{font-size:16px}#siteSearchDialog .siteSearchResults a{gap:10px;grid-template-columns:28px minmax(0,1fr) 20px}}
 </style></head><body>
 <div id="app"><header><div class="utility"><div class="wrap"><a href="https://upsc.md/">UPSC</a><a href="https://upsc.md/organizare/facultatea-fizica-matematica-ti/">Facultatea FMTI</a><a href="http://orar.upsc.md/">Orar</a><a href="https://simu.upsc.md/">SIMU</a><a href="https://moodle.upsc.md/">Moodle</a></div></div><div class="wrap top"><a class="brand" href="./"><img src="iti.svg" alt=""><span>ITI<small>Catedra Informatică<br>și Tehnologii Informaționale</small></span></a><button id="toggle" aria-label="Deschide meniul" aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><nav id="primary"><a href="./">Acasă</a><a href="?view=despre">Catedra</a><a href="?view=profesori">Profesori</a><a href="?view=studenti">Studenți</a><a href="?view=media">Media</a><a href="?view=noutati">Noutăți</a><a href="?view=tendinte">Istoric</a><a href="?view=contact">Contact</a></nav></div></header><main class="wrap" tabindex="-1" aria-busy="true">
 <noscript><h1>Catedra ITI – Informatică și Tehnologii Informaționale</h1>Activează JavaScript pentru a vedea conținutul actualizat al catedrei.</noscript>
 </main></div>
 <dialog id="dialog"></dialog><div id="toast" role="status"></div>
-<script src="supabase.js"></script><script src="data.js"></script><script src="common.js?v=compact-footer-3"></script><script src="index-history-v2.js?v=academic-staff-1"></script>
+<script src="supabase.js"></script><script src="data.js"></script><script src="common.js?v=compact-footer-3"></script><script src="index-history-v2.js?v=academic-search-1"></script>
 </body></html>
