@@ -239,7 +239,9 @@ function editor(r,d=null){
  if(file.size>52428800)throw Error('Fișierul depășește 50 MB.')
  const f=input.dataset.field,ext=file.name.split('.').pop().toLowerCase()
  const path=crypto.randomUUID()+(f==='attachments'?'/'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-120):'.'+ext),bucket=db.storage.from('iti-public')
- await check(bucket.upload(path,file,ext==='tex'?{contentType:'text/plain'}:{}))
+ const mime={pdf:'application/pdf',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',tex:'text/plain',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',mp4:'video/mp4'}[ext]
+ if(!mime)throw Error('Format neacceptat: '+file.name)
+ try{await check(bucket.upload(path,new Blob([file],{type:mime}),{contentType:mime}))}catch(err){throw Error('Încărcarea fișierului '+file.name+' a eșuat: '+(err.message||String(err)))}
  const u=bucket.getPublicUrl(path).data.publicUrl
  if(k==='media'&&!r&&f==='photo')galleryUrls.push(u)
  else if(f==='attachments')result.attachments.push(u);else if(f==='photos')result.photos.push(u);else result[f]=u
