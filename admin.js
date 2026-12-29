@@ -19,10 +19,10 @@ async function optimizePhoto(file){
 }
 
 const sections={dashboard:'Panou principal',contacts:'Contacte',news:'Noutăți',people:'Profesori',students:'Activități studențești',awards:'Premianți',programs:'Programe de studii',plans:'Planuri de studii',media:'Galerie foto',videos:'Video și resurse',about:'Despre catedră',history:'Istoric',stats:'Cifre și repere',settings:'Setări site',search:'Căutare globală',drafts:'Ciorne',revisions:'Versiuni',trash:'Coș de reciclare',audit:'Jurnal de activitate',messages:'Mesaje',team:'Utilizatori',account:'Contul meu'}
-const fields={news:'title dateIso category excerpt content photo photos',people:'name role email photo cv field subjects bio office officeHours researchTags achievements publications',students:'title date text',awards:'title photo',programs:'title text',plans:'title category file',media:'title category photo',videos:'title category url',about:'title text',history:'year title text',stats:'title value',settings:'title faculty photo file'}
-const labels={title:'Titlu',dateIso:'Data publicării',category:'Categorie',excerpt:'Rezumat',content:'Textul articolului',photo:'Imagine',photos:'Imagini suplimentare',name:'Nume și prenume',role:'Funcție',email:'E-mail',cv:'CV',field:'Domeniu',subjects:'Discipline',bio:'Biografie',office:'Birou',officeHours:'Consultații',researchTags:'Domenii de cercetare',achievements:'Realizări',publications:'Publicații',date:'Data sau perioada',text:'Conținut',file:'Document',url:'Adresă web',year:'An',value:'Valoare',faculty:'Facultate',phone:'Telefon',address:'Adresă'}
-const repeat=['photos','researchTags','achievements','publications']
-const files={photo:'image/jpeg,image/png,image/webp',photos:'image/jpeg,image/png,image/webp',cv:'.pdf,.doc,.docx',file:'.pdf,.doc,.docx',url:'video/mp4'}
+const fields={news:'title dateIso category excerpt content photo photos attachments',people:'name role email photo cv field subjects bio office officeHours researchTags achievements publications',students:'title date text',awards:'title photo',programs:'title text',plans:'title category file',media:'title category photo',videos:'title category url',about:'title text',history:'year title text',stats:'title value',settings:'title faculty photo file'}
+const labels={title:'Titlu',dateIso:'Data publicării',category:'Categorie',excerpt:'Rezumat',content:'Textul articolului',photo:'Imagine',photos:'Imagini suplimentare',attachments:'Documente atașate',name:'Nume și prenume',role:'Funcție',email:'E-mail',cv:'CV',field:'Domeniu',subjects:'Discipline',bio:'Biografie',office:'Birou',officeHours:'Consultații',researchTags:'Domenii de cercetare',achievements:'Realizări',publications:'Publicații',date:'Data sau perioada',text:'Conținut',file:'Document',url:'Adresă web',year:'An',value:'Valoare',faculty:'Facultate',phone:'Telefon',address:'Adresă'}
+const repeat=['attachments','photos','researchTags','achievements','publications']
+const files={attachments:'.pdf,.doc,.docx',photo:'image/jpeg,image/png,image/webp',photos:'image/jpeg,image/png,image/webp',cv:'.pdf,.doc,.docx',file:'.pdf,.doc,.docx',url:'video/mp4'}
 let role,email,section='dashboard',messages=[],team=[],draftRows=[],logRows=[],workflowError=''
 function login(){
  role=null;rows=[];team=[];messages=[]
@@ -222,6 +222,7 @@ function editor(r,d=null){
  const f=input.dataset.field
  if(input.hasAttribute('webkitdirectory')&&!/\.(jpe?g|png|webp)$/i.test(file.name))continue
  if((f==='photos'||f==='photo')&&!/\.(jpe?g|png|webp)$/i.test(file.name))throw Error('Format foto neacceptat.')
+ if(f==='attachments'&&!/\.(pdf|doc|docx)$/i.test(file.name))throw Error('Document neacceptat. Folosește PDF, DOC sau DOCX.')
  const photo=f==='photos'||f==='photo'
  if(!photo&&file.size>52428800)throw Error('Fișierul depășește 50 MB.')
  uploads.push({input,file:photo?await optimizePhoto(file):file})
@@ -229,11 +230,11 @@ function editor(r,d=null){
  for(const {input,file} of uploads){
  if(file.size>52428800)throw Error('Fișierul depășește 50 MB.')
  const f=input.dataset.field,ext=file.name.split('.').pop().toLowerCase()
- const path=crypto.randomUUID()+'.'+ext,bucket=db.storage.from('iti-public')
+ const path=crypto.randomUUID()+(f==='attachments'?'/'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-120):'.'+ext),bucket=db.storage.from('iti-public')
  await check(bucket.upload(path,file))
  const u=bucket.getPublicUrl(path).data.publicUrl
  if(k==='media'&&!r&&f==='photo')galleryUrls.push(u)
- else if(f==='photos')result.photos.push(u);else result[f]=u
+ else if(f==='attachments')result.attachments.push(u);else if(f==='photos')result.photos.push(u);else result[f]=u
  }
  if(galleryUrls.length)result.photo=galleryUrls[0]
  if(k==='news')result.displayDate=new Date(result.dateIso+'T12:00:00').toLocaleDateString('ro-RO',{day:'numeric',month:'long',year:'numeric'})
