@@ -215,7 +215,15 @@ function editor(r,d=null){
  for(const f of names){
  const val=form.elements.namedItem(f).value.trim()
  result[f]=repeat.includes(f)?val.split('\n').map(x=>x.trim()).filter(Boolean):val
- if(files[f]&&[result[f]].flat().some(x=>x&&url(x)==='#'))throw Error('Folosește HTTPS sau o cale locală care începe cu ./')
+ if(files[f]){
+ const selected=[...form.querySelectorAll('[type=file]')].some(input=>input.dataset.field===f&&input.files.length)
+ if(selected&&!repeat.includes(f))result[f]=''
+ else if([result[f]].flat().some(x=>x&&url(x)==='#')){
+ const field=form.elements.namedItem(f)
+ field.focus()
+ throw Error(labels[f]+': elimină adresa nevalidă din câmpul text. Pentru fișiere locale folosește butonul de încărcare; adresa se generează automat.')
+ }
+ }
  }
  const uploads=[],galleryUrls=[]
  for(const input of form.querySelectorAll('[type=file]'))for(const file of input.files){
